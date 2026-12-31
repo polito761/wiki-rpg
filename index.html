@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WikiQuest – Endloses Wikipedia Roguelite-RPG</title>
-  <meta name="description" content="Kämpfe gegen echte Wikipedia-Artikel als Bosse – mit 4 Fragetypen, Helden-Klassen, Kampf-Skills, Roguelite-Relikten und Tages-Challenge. Kostenlos &amp; ohne Tracking." />
+  <title>WikiQuest | Wikipedia Quiz-RPG</title>
+  <meta name="description" content="Kämpfe gegen echte Wikipedia-Artikel als Bosse. Mit 4 Fragetypen, Helden-Klassen, Kampf-Skills, Relikten und Tages-Challenge. Kostenlos und ohne Tracking." />
   <meta name="theme-color" content="#0f1110" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="WikiQuest" />
-  <meta property="og:title" content="WikiQuest – Endloses Wikipedia Roguelite-RPG" />
+  <meta property="og:title" content="WikiQuest | Wikipedia Quiz-RPG" />
   <meta property="og:description" content="Das endlose Wikipedia Quiz-RPG mit 4 Fragetypen, Klassen, Relikten, Elite-Bossen &amp; Tages-Challenge." />
   <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1250,7 +1250,7 @@
       </section>
 
       <section class="panel hidden" id="disambigCard">
-        <div class="section-label" id="disambigTitle">Mehrere Artikel gefunden – wähle dein Ziel:</div>
+        <div class="section-label" id="disambigTitle">Mehrere Artikel gefunden. Welchen meinst du?</div>
         <div class="disambig-list" id="disambigList"></div>
       </section>
     </main>
@@ -1358,7 +1358,7 @@
     <footer class="legal-footer">
       <div id="legalFooter">
         © 2026 <strong>Selim Inal</strong> · WikiQuest (MIT-Lizenz, frei teilbar).<br />
-        Inhalte, Bilder &amp; Fragen stammen live aus <a href="https://de.wikipedia.org" target="_blank" rel="noopener noreferrer">Wikipedia</a> (Texte lizenziert unter <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>). Wikipedia® ist eine eingetragene Marke der Wikimedia Foundation, Inc. – inoffizielles Lernprojekt ohne Gewähr.
+        Inhalte, Bilder &amp; Fragen stammen live aus <a href="https://de.wikipedia.org" target="_blank" rel="noopener noreferrer">Wikipedia</a> (Texte lizenziert unter <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>). Wikipedia® ist eine eingetragene Marke der Wikimedia Foundation, Inc. (inoffizielles Lernprojekt, ohne Gewähr).
       </div>
       <div class="footer-actions">
         <button type="button" class="link-btn" id="openImprintBtn">Impressum</button>
@@ -1401,7 +1401,7 @@
   <!-- RELIC DRAFT MODAL -->
   <div class="modal-backdrop hidden" id="relicModal" role="dialog" aria-modal="true">
     <div class="modal">
-      <h2 id="relicTitle">🎁 Boss-Beute – Wähle 1 Relikt</h2>
+      <h2 id="relicTitle">Boss besiegt! Wähle ein Relikt:</h2>
       <p style="color:var(--muted);font-size:0.86rem;" id="relicDesc"></p>
       <div class="relic-choices" id="relicChoices"></div>
     </div>
@@ -1487,7 +1487,7 @@
       },
       classesTitle: "1. Wähle deine Helden-Klasse",
       diffSectionTitle: "2. Schwierigkeitsgrad",
-      topicSectionTitle: "3. Starte dein Wissens-Abenteuer",
+      topicSectionTitle: "3. Thema wählen",
       quickTopicsTitle: "Schnellstart-Themen",
       classes: {
         scholar: {
@@ -1548,10 +1548,10 @@
       eliteTag: "👑 ELITE-BOSS",
       speedBonus: "⚡ Tempo-Bonus (optional)",
       next: "Nächste Frage →",
-      disambigTitle: "Mehrere Artikel gefunden – wähle dein Ziel:",
-      initialLog: "Wähle eine Klasse & ein Wikipedia-Thema, um deinen Endlos-Run zu starten.",
+      disambigTitle: "Mehrere Artikel gefunden. Welchen meinst du?",
+      initialLog: "Wähle eine Klasse und ein Wikipedia-Thema, dann geht es los.",
       searching: (q) => `Suche nach „${q}“ auf Wikipedia...`,
-      loading: (t) => `Erschaffe Fragen aus „${t}“...`,
+      loading: (t) => `Lade Fragen zu „${t}“...`,
       notFound: (q) => `Kein geeigneter Wikipedia-Artikel zu „${q}“ gefunden. Versuch einen anderen Begriff!`,
       autoCorrected: (oldQ, newQ) => `Korrigiert: „${oldQ}“ → „${newQ}“`,
       noMore: "Keine weiteren verknüpften Artikel mehr gefunden. Starte ein neues Thema!",
@@ -1569,8 +1569,8 @@
       promptWho: () => `Welcher Wikipedia-Artikel wird hier beschrieben?`,
       tfTrue: "✅ Ja, stimmt",
       tfFalse: "❌ Nein, falsch",
-      tfRevealTrue: (title) => `✅ Richtig – diese Aussage stammt direkt aus „${title}“.`,
-      tfRevealFalse: (srcTitle) => `❌ Falsch – diese Aussage stammt eigentlich aus „${srcTitle}“!`,
+      tfRevealTrue: (title) => `✅ Richtig. Das stammt direkt aus „${title}“.`,
+      tfRevealFalse: (srcTitle) => `❌ Falsch. Das stammt eigentlich aus „${srcTitle}“.`,
       learnMore: "Originalartikel lesen ↗",
       kbHint: "Tastatur: 1–4 Antworten · Q/W/E Skills · Enter Weiter",
       hit: (d, crit, speed) => `${crit ? "💥 KRITISCHER TREFFER!" : "💥 Treffer!"} ${d} Schaden am Boss${speed ? " (inkl. ⚡ Tempo-Bonus!)" : "!"}`,
@@ -1578,7 +1578,7 @@
       dailyBonus: "📅 Tages-Challenge gemeistert! +600 Bonus-Punkte!",
       miss: (d, comboKept) => `💢 Daneben! Du verlierst ${d} HP.${comboKept ? " 🔥 Relikt rettet halbe Combo!" : ""}`,
       gameOver: (s) => `💀 Niederlage mit ${s} Punkten! Sieh dir deine Run-Auswertung an.`,
-      relicTitle: "🎁 Boss-Beute – Wähle 1 Relikt",
+      relicTitle: "Boss besiegt! Wähle ein Relikt:",
       relicDesc: "Wähle eine dauerhafte Verbesserung für deinen weiteren Run:",
       relicPicked: (name) => `✨ Relikt erhalten: ${name}!`,
       relics: [
@@ -1605,7 +1605,7 @@
       resumeText: (t, s, l) => `Gespeicherter Run: „${t}“ · ${s} Pkt · Boss ${l}`,
       resumeBtn: "▶️ Weiterspielen",
       retryBtn: "↻ Nochmal versuchen",
-      timeoutErr: "Zeitüberschreitung – Wikipedia antwortet gerade nicht.",
+      timeoutErr: "Zeitüberschreitung. Wikipedia antwortet gerade nicht.",
       dailyStreakText: (n) => `🔥 Daily-Streak: ${n} ${n === 1 ? "Tag" : "Tage"}`,
       dailyModLabel: (name, desc) => `Heute aktiv: ${name} (${desc})`,
       eliteModFogBlocked: "🌫️ Nebel-Modifikator blockiert deinen Späher-Skill!",
@@ -1635,7 +1635,7 @@
       achUnlocked: (title) => `🏆 Erfolg freigeschaltet: ${title}!`,
       hsTitle: "🏅 Lokale Highscores (Top 5)",
       hsEmpty: "Noch keine Highscores gespeichert. Spiele eine Runde!",
-      legalHtml: `© 2026 <strong>Selim Inal</strong> · WikiQuest (MIT-Lizenz, frei teilbar).<br />Inhalte, Bilder &amp; Fragen stammen live aus <a href="https://de.wikipedia.org" target="_blank" rel="noopener noreferrer">Wikipedia</a> (Texte lizenziert unter <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>). Wikipedia® ist eine eingetragene Marke der Wikimedia Foundation, Inc. – inoffizielles Lernprojekt ohne Gewähr.`
+      legalHtml: `© 2026 <strong>Selim Inal</strong> · WikiQuest (MIT-Lizenz, frei teilbar).<br />Inhalte, Bilder &amp; Fragen stammen live aus <a href="https://de.wikipedia.org" target="_blank" rel="noopener noreferrer">Wikipedia</a> (Texte lizenziert unter <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>). Wikipedia® ist eine eingetragene Marke der Wikimedia Foundation, Inc. (inoffizielles Lernprojekt, ohne Gewähr).`
     },
     en: {
       subtitle: "The Endless Wikipedia Roguelite RPG",
@@ -1716,10 +1716,10 @@
       eliteTag: "👑 ELITE BOSS",
       speedBonus: "⚡ Speed Bonus (optional)",
       next: "Next Question →",
-      disambigTitle: "Multiple articles found – choose your target:",
-      initialLog: "Choose a class & any Wikipedia topic to begin your endless RPG run.",
+      disambigTitle: "Multiple articles found. Which one did you mean?",
+      initialLog: "Pick a class and any Wikipedia topic to begin.",
       searching: (q) => `Searching Wikipedia for "${q}"...`,
-      loading: (t) => `Forging questions from "${t}"...`,
+      loading: (t) => `Loading questions for "${t}"...`,
       notFound: (q) => `No suitable Wikipedia article found for "${q}". Try another term!`,
       autoCorrected: (oldQ, newQ) => `Corrected: "${oldQ}" → "${newQ}"`,
       noMore: "No more linked articles found. Start a new topic!",
@@ -1737,8 +1737,8 @@
       promptWho: () => `Which Wikipedia article is described below?`,
       tfTrue: "✅ Yes, true",
       tfFalse: "❌ No, false",
-      tfRevealTrue: (title) => `✅ True – this statement comes directly from "${title}".`,
-      tfRevealFalse: (srcTitle) => `❌ False – this statement actually comes from "${srcTitle}"!`,
+      tfRevealTrue: (title) => `✅ True. This comes directly from "${title}".`,
+      tfRevealFalse: (srcTitle) => `❌ False. This actually comes from "${srcTitle}".`,
       learnMore: "Read original article ↗",
       kbHint: "Keys: 1–4 Answer · Q/W/E Skills · Enter Next",
       hit: (d, crit, speed) => `${crit ? "💥 CRITICAL HIT!" : "💥 Direct Hit!"} ${d} damage to boss${speed ? " (incl. ⚡ Speed Bonus!)" : "!"}`,
@@ -1746,7 +1746,7 @@
       dailyBonus: "📅 Daily Challenge cleared! +600 Bonus Points!",
       miss: (d, comboKept) => `💢 Wrong! You lose ${d} HP.${comboKept ? " 🔥 Relic saved half your combo!" : ""}`,
       gameOver: (s) => `💀 Defeated with ${s} points! Check your Run Recap.`,
-      relicTitle: "🎁 Boss Loot – Choose 1 Relic",
+      relicTitle: "Boss defeated! Choose a relic:",
       relicDesc: "Pick a permanent upgrade for the rest of this run:",
       relicPicked: (name) => `✨ Relic acquired: ${name}!`,
       relics: [
@@ -1773,7 +1773,7 @@
       resumeText: (t, s, l) => `Saved run: "${t}" · ${s} Pts · Boss ${l}`,
       resumeBtn: "▶️ Resume Run",
       retryBtn: "↻ Retry",
-      timeoutErr: "Request timed out – Wikipedia is not responding right now.",
+      timeoutErr: "Request timed out. Wikipedia is not responding right now.",
       dailyStreakText: (n) => `🔥 Daily Streak: ${n} ${n === 1 ? "day" : "days"}`,
       dailyModLabel: (name, desc) => `Today's rule: ${name} (${desc})`,
       eliteModFogBlocked: "🌫️ Fog modifier blocks your Scout skill!",
@@ -1803,7 +1803,7 @@
       achUnlocked: (title) => `🏆 Achievement unlocked: ${title}!`,
       hsTitle: "🏅 Local Highscores (Top 5)",
       hsEmpty: "No highscores yet. Play a round!",
-      legalHtml: `© 2026 <strong>Selim Inal</strong> · WikiQuest (MIT License, freely shareable).<br />Content, images &amp; questions are fetched live from <a href="https://en.wikipedia.org" target="_blank" rel="noopener noreferrer">Wikipedia</a> (text licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>). Wikipedia® is a registered trademark of the Wikimedia Foundation, Inc. – unofficial educational project, no warranty.`
+      legalHtml: `© 2026 <strong>Selim Inal</strong> · WikiQuest (MIT License, freely shareable).<br />Content, images &amp; questions are fetched live from <a href="https://en.wikipedia.org" target="_blank" rel="noopener noreferrer">Wikipedia</a> (text licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>). Wikipedia® is a registered trademark of the Wikimedia Foundation, Inc. (unofficial educational project, no warranty).`
     }
   };
 
