@@ -2779,7 +2779,7 @@
         const stem = tok.length >= 7 ? tok.slice(0, -2) : (tok.length >= 5 ? tok.slice(0, -1) : tok);
         return `${umlautFuzzyPattern(stem)}[a-zäöüß]{0,5}`;
       });
-      const phraseRe = new RegExp(`\\b${phraseParts.join("[\\s\\-–]+")}\\b`, "gi");
+      const phraseRe = new RegExp(`(?<![a-zA-ZäöüßÄÖÜ0-9])${phraseParts.join("[\\s\\-–]+")}(?![a-zA-ZäöüßÄÖÜ0-9])`, "gi");
       out = out.replace(phraseRe, replacement);
     } else if (base.length >= 6) {
       // 3. For single-word titles (len >= 6, not generic), match safe inflection forms
@@ -2788,11 +2788,11 @@
         if (low.endsWith("e") && base.length >= 9) {
           // e.g. "Photosynthese" -> "Photosynthetische"
           const root = base.slice(0, -2);
-          out = out.replace(new RegExp(`\\b${umlautFuzzyPattern(root)}(?:se|sen|tisch(?:e|en|er|es|em)?|s|n)?\\b`, "gi"), replacement);
+          out = out.replace(new RegExp(`(?<![a-zA-ZäöüßÄÖÜ0-9])${umlautFuzzyPattern(root)}(?:se|sen|tisch(?:e|en|er|es|em)?|s|n)?(?![a-zA-ZäöüßÄÖÜ0-9])`, "gi"), replacement);
         } else {
           const stem = base.length >= 9 ? base.slice(0, -2) : base.slice(0, -1);
           if (stem.length >= 5 && !GENERIC_WORDS.has(stem.toLowerCase())) {
-            out = out.replace(new RegExp(`\\b${umlautFuzzyPattern(stem)}(?:e|en|er|es|em|n|s|t|isch(?:e|en|er|es|em)?)?\\b`, "gi"), replacement);
+            out = out.replace(new RegExp(`(?<![a-zA-ZäöüßÄÖÜ0-9])${umlautFuzzyPattern(stem)}(?:e|en|er|es|em|n|s|t|isch(?:e|en|er|es|em)?)?(?![a-zA-ZäöüßÄÖÜ0-9])`, "gi"), replacement);
           }
         }
       }
@@ -2952,6 +2952,11 @@
     const coreTokens = getCoreTokens(title);
     const rawParts = stripParens(title).split(/[\s\-–]+/).filter(Boolean);
 
+    // 0. Remove standalone IPA square-bracket blocks (e.g. "Wikipedia [ˌvɪkiˈpeːdia]") and empty parens "()"
+    out = out
+      .replace(/\s*\[[^\]]*[ˈˌːʃʒθðŋʁɛɔəɪʊʏœø][^\]]*\]/g, "")
+      .replace(/\s*\(\s*[,;:\-–]?\s*\)/g, "");
+
     // 1. Remove parenthetical right after leading placeholder (e.g. "___ (Synonym: das KI-Zeitalter)", "___ (auch ...)")
     const leadParenRe = new RegExp(`^(\\s*(?:(?:Der|Die|Das|Den|Dem|Des|Ein|Eine|The|A|An)\\s+)?${escPh})\\s*\\(([^()]{1,220})\\)`, "i");
     const leadMatch = out.match(leadParenRe);
@@ -3013,7 +3018,7 @@
     for (const tok of core) {
       if (tok.length >= 4) {
         const stem = tok.length >= 9 ? tok.slice(0, -2) : tok;
-        out = out.replace(new RegExp(`\\b${umlautFuzzyPattern(stem)}[a-zäöüß]{0,4}\\b`, "gi"), "???");
+        out = out.replace(new RegExp(`(?<![a-zA-ZäöüßÄÖÜ0-9])${umlautFuzzyPattern(stem)}[a-zäöüß]{0,6}(?![a-zA-ZäöüßÄÖÜ0-9])`, "gi"), "???");
       }
     }
     out = stripSynonymAndMetaParens(out, title, "???");
@@ -3026,7 +3031,7 @@
     for (const tok of core) {
       if (tok.length >= 4) {
         const stem = tok.length >= 9 ? tok.slice(0, -2) : tok;
-        out = out.replace(new RegExp(`\\b${umlautFuzzyPattern(stem)}[a-zäöüß]{0,4}\\b`, "gi"), "___");
+        out = out.replace(new RegExp(`(?<![a-zA-ZäöüßÄÖÜ0-9])${umlautFuzzyPattern(stem)}[a-zäöüß]{0,6}(?![a-zA-ZäöüßÄÖÜ0-9])`, "gi"), "___");
       }
     }
     out = stripSynonymAndMetaParens(out, title, "___");
@@ -3165,20 +3170,38 @@
   }
 
   function buildClozeQuestion(rawSentence, articleTitle, poolKeywords, qDiff, t) {
-    const localTerms = extractKeywords(rawSentence, articleTitle, true).filter(w =>
-      !articleTitle.toLowerCase().includes(w.toLowerCase()) && !isCountryOrLangOrAdj(w) && w.length >= 5
-    );
+    // Strip empty parens and standalone IPA blocks before picking cloze words
+    const cleanedBase = rawSentence
+      .replace(/\s*\[[^\]]*[ˈˌːʃʒθðŋʁɛɔəɪʊʏœø][^\]]*\]/g, "")
+      .replace(/\s*\(\s*[,;:\-–]?\s*\)/g, "")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+
+    // Ignore words inside (...) so we don't blank translations/abbreviations inside parentheses
+    const outsideParens = cleanedBase.replace(/\([^()]*\)/g, " ");
+    const localTerms = extractKeywords(outsideParens, articleTitle, true).filter(w => {
+      if (articleTitle.toLowerCase().includes(w.toLowerCase()) || isCountryOrLangOrAdj(w) || w.length < 5) return false;
+      // Ensure the answer occurs EXACTLY once (case-insensitive) so it never leaks elsewhere in the sentence
+      const occ = cleanedBase.match(new RegExp(`(?<![a-zA-ZäöüßÄÖÜ0-9])${escapeRegExp(w)}(?![a-zA-ZäöüßÄÖÜ0-9])`, "gi"));
+      return occ && occ.length === 1;
+    });
     if (localTerms.length === 0) return null;
     const answer = localTerms[Math.floor(Math.random() * localTerms.length)];
     const isCap = /^[A-ZÄÖÜ]/.test(answer);
     const ansCat = getWordCategory(answer);
+
+    const sharesStem = (a, b) => {
+      const al = a.toLowerCase(), bl = b.toLowerCase();
+      if (al === bl || al.includes(bl) || bl.includes(al)) return true;
+      if (al.length >= 6 && bl.length >= 6 && al.slice(0, 6) === bl.slice(0, 6)) return true;
+      return false;
+    };
+
     const basePool = poolKeywords.filter(w =>
-      w.toLowerCase() !== answer.toLowerCase() &&
       /^[A-ZÄÖÜ]/.test(w) === isCap &&
       !isCountryOrLangOrAdj(w) &&
       !articleTitle.toLowerCase().includes(w.toLowerCase()) &&
-      !w.toLowerCase().includes(answer.toLowerCase()) &&
-      !answer.toLowerCase().includes(w.toLowerCase()) &&
+      !sharesStem(w, answer) &&
       Math.abs(w.length - answer.length) <= 8
     );
     // Prefer grammatically matching distractors (same suffix/genus/number category), then fall back to clean noun pool
@@ -3186,13 +3209,13 @@
     const otherCat = shuffle(basePool.filter(w => getWordCategory(w) !== ansCat));
     const pickedWrongs = [];
     for (const w of [...sameCat, ...otherCat]) {
-      if (!pickedWrongs.some(p => p.toLowerCase() === w.toLowerCase())) pickedWrongs.push(w);
+      if (!pickedWrongs.some(p => sharesStem(p, w))) pickedWrongs.push(w);
       if (pickedWrongs.length === 3) break;
     }
     if (pickedWrongs.length < 3) return null;
 
-    let clozeSentence = rawSentence.replace(new RegExp(`\\b${escapeRegExp(answer)}\\b`), "________");
-    if (clozeSentence === rawSentence) return null;
+    let clozeSentence = cleanedBase.replace(new RegExp(`(?<![a-zA-ZäöüßÄÖÜ0-9])${escapeRegExp(answer)}(?![a-zA-ZäöüßÄÖÜ0-9])`), "________");
+    if (clozeSentence === cleanedBase) return null;
     // Strip synonym/alias/pronunciation parentheticals directly following the cloze blank
     clozeSentence = clozeSentence
       .replace(/(________)\s*\(([^()]{1,220})\)/g, (full, ph, inner) => hasBalancedMetaParen(inner) ? ph : full)
@@ -3209,7 +3232,7 @@
       quote: clozeSentence,
       answer,
       options: shuffle([answer, ...pickedWrongs]),
-      explanation: rawSentence,
+      explanation: cleanedBase,
       fingerprint: `cloze:${articleTitle}:${answer}`
     };
   }
