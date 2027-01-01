@@ -498,6 +498,8 @@
       font-size: 0.82rem;
     }
     .shop-trigger:hover { background: var(--accent); color: #0f1110; }
+    .quit-btn { border-color: rgba(232, 93, 93, 0.35); color: #f08a8a; }
+    .quit-btn:hover:not(:disabled) { border-color: #e85d5d; background: rgba(232, 93, 93, 0.16); color: #ffb4b4; }
     .shop-dot {
       position: absolute;
       top: -4px;
@@ -1269,6 +1271,7 @@
             <span class="shop-dot hidden" id="shopDot"></span>
           </button>
           <button type="button" class="icon-btn" id="changeTopicBtn">🔍 Thema wechseln</button>
+          <button type="button" class="icon-btn quit-btn" id="quitRunBtn" title="Aktuellen Run abbrechen">✕ Abbrechen</button>
         </div>
       </div>
 
@@ -1520,6 +1523,9 @@
       dailyBtn: "📅 Tages-Challenge",
       dailyDoneBtn: "✅ Daily erledigt",
       newTopicBtn: "🔍 Thema wechseln",
+      quitBtn: "✕ Abbrechen",
+      quitTitle: "Aktuellen Run abbrechen",
+      runAborted: "Run abgebrochen. Starte jederzeit ein neues Thema!",
       shopBtn: "🛒 Shop",
       shopTitle: "🛒 Ausrüstung & Tränke",
       atkLabel: (a, crit) => `ATK: ${a} · Crit: ${Math.round(crit * 100)}%`,
@@ -1687,6 +1693,9 @@
       dailyBtn: "📅 Daily Challenge",
       dailyDoneBtn: "✅ Daily Done",
       newTopicBtn: "🔍 Change Topic",
+      quitBtn: "✕ Quit Run",
+      quitTitle: "Abort current run",
+      runAborted: "Run aborted. Start a new topic anytime!",
       shopBtn: "🛒 Shop",
       shopTitle: "🛒 Gear & Potions",
       atkLabel: (a, crit) => `ATK: ${a} · Crit: ${Math.round(crit * 100)}%`,
@@ -1979,6 +1988,7 @@
     pathLabel: $("pathLabel"),
     pathTrail: $("pathTrail"),
     changeTopicBtn: $("changeTopicBtn"),
+    quitRunBtn: $("quitRunBtn"),
     openShopBtn: $("openShopBtn"),
     openShopLabel: $("openShopLabel"),
     shopDot: $("shopDot"),
@@ -2545,6 +2555,10 @@
     el.startBtn.textContent = t.start;
     el.randomBtn.textContent = t.randomBtn;
     el.changeTopicBtn.textContent = t.newTopicBtn;
+    if (el.quitRunBtn) {
+      el.quitRunBtn.textContent = t.quitBtn;
+      el.quitRunBtn.title = t.quitTitle;
+    }
     el.openShopLabel.textContent = t.shopBtn;
     el.lblShopTitle.textContent = t.shopTitle;
     el.lblHeal.textContent = t.healBtn;
@@ -4530,6 +4544,27 @@
     showLobby();
     el.input.focus();
   };
+
+  if (el.quitRunBtn) {
+    el.quitRunBtn.onclick = () => {
+      ++loadGeneration;
+      stopSpeedTimer();
+      clearRetryError();
+      state.active = false;
+      state.pendingRelicChoice = false;
+      state.currentQuestion = null;
+      state.questionQueue = [];
+      state.linkQueue = [];
+      state.currentTopic = "";
+      state.bossTitle = "";
+      state.bossHp = 0;
+      state.score = 0;
+      state.level = 1;
+      clearSave();
+      showLobby();
+      showLog(I18N[state.lang].runAborted);
+    };
+  }
 
   el.openShopBtn.onclick = () => {
     updateUI();
