@@ -278,7 +278,21 @@
       border-left-color: var(--accent);
     }
     .class-head { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: 1.08rem; font-weight: 600; }
-    .class-icon { font-size: 1.25rem; }
+    .class-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
     .class-card small {
       font-family: var(--font-mono);
       color: var(--muted);
@@ -900,7 +914,21 @@
     }
     .relic-option:hover:not(:disabled) { border-left-color: var(--accent); border-color: var(--accent); background: var(--surface-3); color: var(--text); }
     .relic-option:focus-visible { border-color: var(--accent); background: var(--surface-3); color: var(--text); }
-    .relic-opt-icon { font-size: 1.55rem; flex-shrink: 0; }
+    .relic-opt-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
     .relic-option strong { font-family: var(--font-display); display: block; color: var(--gold); font-size: 1rem; }
     .relic-option small { color: var(--muted); font-weight: 400; font-size: 0.82rem; line-height: 1.38; }
 
@@ -1262,16 +1290,16 @@
     <section class="battle-section hidden" id="battleSection">
       <div class="battle-toolbar" id="battleToolbar">
         <div class="path-wrap">
-          <strong id="pathLabel">🧭 Wissenspfad:</strong>
+          <strong id="pathLabel">Wissenspfad:</strong>
           <div id="pathTrail" style="display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;"></div>
         </div>
         <div class="toolbar-actions">
           <button type="button" class="shop-trigger" id="openShopBtn">
-            <span id="openShopLabel">🛒 Shop</span>
+            <span id="openShopLabel">Shop</span>
             <span class="shop-dot hidden" id="shopDot"></span>
           </button>
-          <button type="button" class="icon-btn" id="changeTopicBtn">🔍 Thema wechseln</button>
-          <button type="button" class="icon-btn quit-btn" id="quitRunBtn" title="Aktuellen Run abbrechen">✕ Abbrechen</button>
+          <button type="button" class="icon-btn" id="changeTopicBtn">Thema wechseln</button>
+          <button type="button" class="icon-btn quit-btn" id="quitRunBtn" title="Aktuellen Run abbrechen">Abbrechen</button>
         </div>
       </div>
 
@@ -1483,10 +1511,10 @@
       diffHard: "Schwer",
       diffRandom: "Zufall",
       diffMeta: {
-        easy: "1.0× Pkt · sanfter Schaden",
-        medium: "1.2× Pkt · ausgewogen",
-        hard: "1.6× Pkt · Detail-Fragen",
-        random: "1.35× Pkt · gemischt"
+        easy: "1,0x Punkte, sanfter Schaden",
+        medium: "1,2x Punkte, ausgewogen",
+        hard: "1,6x Punkte, Detailfragen",
+        random: "1,35x Punkte, gemischt"
       },
       classesTitle: "1. Wähle deine Helden-Klasse",
       diffSectionTitle: "2. Schwierigkeitsgrad",
@@ -1495,64 +1523,64 @@
       classes: {
         scholar: {
           name: "Gelehrter",
-          icon: "🧙",
-          desc: "+20% Punkte & XP · Startet mit 1 Fokus · 95 HP"
+          icon: "G",
+          desc: "+20% Punkte und XP, 1 Fokus zum Start, 95 HP"
         },
         blade: {
           name: "Klingenmeister",
-          icon: "⚔️",
-          desc: "30 Basis-Schaden · 25% Crit-Chance (1.6×) · 100 HP"
+          icon: "K",
+          desc: "30 Basis-Schaden, 25% Krit-Chance (1,6x), 100 HP"
         },
         guardian: {
           name: "Wächter",
-          icon: "🛡️",
-          desc: "130 Max-HP · Startet jeden Boss mit Aegis-Schild"
+          icon: "W",
+          desc: "130 Max-HP, startet jeden Boss mit Aegis-Schild"
         }
       },
       quickTopics: [
-        { label: "🌌 Schwarze Löcher", query: "Schwarzes Loch" },
-        { label: "🏛️ Römisches Reich", query: "Römisches Reich" },
-        { label: "🧬 Photosynthese", query: "Photosynthese" },
-        { label: "🤖 Künstliche Intelligenz", query: "Künstliche Intelligenz" },
-        { label: "☕ Kaffee", query: "Kaffee" },
-        { label: "🌋 Plattentektonik", query: "Plattentektonik" }
+        { label: "Schwarze Löcher", query: "Schwarzes Loch" },
+        { label: "Römisches Reich", query: "Römisches Reich" },
+        { label: "Photosynthese", query: "Photosynthese" },
+        { label: "Künstliche Intelligenz", query: "Künstliche Intelligenz" },
+        { label: "Kaffee", query: "Kaffee" },
+        { label: "Plattentektonik", query: "Plattentektonik" }
       ],
       placeholder: "Beliebiges Wikipedia-Thema (z. B. Quantenphysik, Japan, Dinosaurier)...",
       start: "Starten",
-      randomBtn: "🎲 Zufall",
-      dailyBtn: "📅 Tages-Challenge",
-      dailyDoneBtn: "✅ Daily erledigt",
-      newTopicBtn: "🔍 Thema wechseln",
-      quitBtn: "✕ Abbrechen",
+      randomBtn: "Zufall",
+      dailyBtn: "Tages-Challenge",
+      dailyDoneBtn: "Daily erledigt",
+      newTopicBtn: "Thema wechseln",
+      quitBtn: "Abbrechen",
       quitTitle: "Aktuellen Run abbrechen",
       runAborted: "Run abgebrochen. Starte jederzeit ein neues Thema!",
-      shopBtn: "🛒 Shop",
-      shopTitle: "🛒 Ausrüstung & Tränke",
-      atkLabel: (a, crit) => `ATK: ${a} · Crit: ${Math.round(crit * 100)}%`,
-      healBtn: "❤️ Heiltrank (+45 HP)",
-      focusBtn: "🔮 Fokus-Elixier (+2 MP)",
-      atkBtn: "⚔️ Runenklinge (+10 ATK)",
-      maxHpBtn: "🛡️ Plattenrüstung (+30 Max-HP)",
+      shopBtn: "Shop",
+      shopTitle: "Ausrüstung & Tränke",
+      atkLabel: (a, crit) => `ATK ${a}, Krit ${Math.round(crit * 100)}%`,
+      healBtn: "Heiltrank (+45 HP)",
+      focusBtn: "Fokus-Elixier (+2 MP)",
+      atkBtn: "Runenklinge (+10 ATK)",
+      maxHpBtn: "Plattenrüstung (+30 Max-HP)",
       pts: "Pkt",
-      boughtHeal: "❤️ Heiltrank getrunken! +45 HP.",
-      boughtFocus: "🔮 Fokus-Elixier getrunken! +2 Fokus-Energie.",
-      boughtAtk: "⚔️ Runenklinge geschmiedet! +10 Basis-Schaden.",
-      boughtMaxHp: "🛡️ Plattenrüstung angelegt! +30 Max-HP & +30 HP.",
+      boughtHeal: "Heiltrank getrunken: +45 HP.",
+      boughtFocus: "Fokus-Elixier getrunken: +2 Fokus-Energie.",
+      boughtAtk: "Runenklinge geschmiedet: +10 Basis-Schaden.",
+      boughtMaxHp: "Plattenrüstung angelegt: +30 Max-HP und +30 HP.",
       skills: {
         scan: { name: "Späher", cost: 1, hint: "Streicht falsche Antworten weg (Q)" },
-        overdrive: { name: "Overdrive", cost: 2, hint: "Nächster Treffer = 2× Crit-Schaden (W)" },
-        shield: { name: "Aegis-Schild", cost: 2, hint: "Blockt nächsten Fehler & rettet Combo (E)" }
+        overdrive: { name: "Overdrive", cost: 2, hint: "Nächster Treffer = 2x Krit-Schaden (W)" },
+        shield: { name: "Aegis-Schild", cost: 2, hint: "Blockt nächsten Fehler und rettet Combo (E)" }
       },
-      skillUsedScan: "🔍 Späherblick aktiv! Falsche Optionen wurden eliminiert.",
-      skillUsedScanTf: (hint) => `🔍 Späher-Hinweis: ${hint}`,
-      skillUsedOverdrive: "⚡ Overdrive geladen! Dein nächster Treffer schlägt doppelt & kritisch zu!",
-      skillUsedShield: "🛡️ Aegis-Schild aktiv! Der nächste Gegentreffer wird vollständig geblockt.",
-      shieldBlocked: "🛡️ Aegis-Schild absorbiert den Gegentreffer! Deine Combo bleibt erhalten!",
-      shieldActiveTag: "🛡️ Schild aktiv",
-      overdriveActiveTag: "⚡ 2× Crit bereit",
-      rageTag: "🔥 WUT-PHASE (+50% DMG)",
-      eliteTag: "👑 ELITE-BOSS",
-      speedBonus: "⚡ Tempo-Bonus (optional)",
+      skillUsedScan: "Späherblick aktiv. Falsche Optionen wurden eliminiert.",
+      skillUsedScanTf: (hint) => `Späher-Hinweis: ${hint}`,
+      skillUsedOverdrive: "Overdrive geladen. Dein nächster Treffer schlägt doppelt und kritisch zu.",
+      skillUsedShield: "Aegis-Schild aktiv. Der nächste Gegentreffer wird vollständig geblockt.",
+      shieldBlocked: "Aegis-Schild absorbiert den Gegentreffer. Deine Combo bleibt erhalten.",
+      shieldActiveTag: "Schild aktiv",
+      overdriveActiveTag: "2x Krit bereit",
+      rageTag: "WUT-PHASE (+50% DMG)",
+      eliteTag: "ELITE-BOSS",
+      speedBonus: "Tempo-Bonus (optional)",
       next: "Nächste Frage →",
       disambigTitle: "Mehrere Artikel gefunden. Welchen meinst du?",
       initialLog: "Wähle eine Klasse und ein Wikipedia-Thema, dann geht es los.",
@@ -1564,39 +1592,39 @@
       apiErr: (m) => "Wikipedia-Verbindungsfehler: " + m,
       thisTopic: "dieses Thema",
       qTypeLabels: {
-        fact: "📜 Fakten-Check",
-        cloze: "🧩 Lückentext",
-        tf: "⚡ Wahr oder Falsch",
-        who: "🎭 Wer bin ich?"
+        fact: "Fakten-Check",
+        cloze: "Lückentext",
+        tf: "Wahr oder Falsch",
+        who: "Wer bin ich?"
       },
       promptFact: (t) => `Welche Aussage trifft auf „${t}“ zu?`,
       promptCloze: (t) => `Welcher Begriff ergänzt diesen Fakt über „${t}“?`,
       promptTf: (t) => `Gehört diese Aussage zum Artikel „${t}“?`,
       promptWho: () => `Welcher Wikipedia-Artikel wird hier beschrieben?`,
-      tfTrue: "✅ Ja, stimmt",
-      tfFalse: "❌ Nein, falsch",
-      tfRevealTrue: (title) => `✅ Richtig. Das stammt direkt aus „${title}“.`,
-      tfRevealFalse: (srcTitle) => `❌ Falsch. Das stammt eigentlich aus „${srcTitle}“.`,
+      tfTrue: "Ja, stimmt",
+      tfFalse: "Nein, falsch",
+      tfRevealTrue: (title) => `Richtig. Das stammt direkt aus „${title}“.`,
+      tfRevealFalse: (srcTitle) => `Falsch. Das stammt eigentlich aus „${srcTitle}“.`,
       learnMore: "Originalartikel lesen ↗",
-      hit: (d, crit, speed) => `${crit ? "💥 KRITISCHER TREFFER!" : "💥 Treffer!"} ${d} Schaden am Boss${speed ? " (inkl. ⚡ Tempo-Bonus!)" : "!"}`,
-      bossDefeated: (pts, next) => `🏆 Boss besiegt! +${pts} Punkte & +25 HP. Wähle jetzt dein Roguelite-Relikt!`,
-      dailyBonus: "📅 Tages-Challenge gemeistert! +600 Bonus-Punkte!",
-      miss: (d, comboKept) => `💢 Daneben! Du verlierst ${d} HP.${comboKept ? " 🔥 Relikt rettet halbe Combo!" : ""}`,
-      gameOver: (s) => `💀 Niederlage mit ${s} Punkten! Sieh dir deine Run-Auswertung an.`,
+      hit: (d, crit, speed) => `${crit ? "Kritischer Treffer!" : "Treffer!"} ${d} Schaden am Boss${speed ? " (inkl. Tempo-Bonus)" : ""}.`,
+      bossDefeated: (pts, next) => `Boss besiegt: +${pts} Punkte und +25 HP. Wähle jetzt dein Relikt.`,
+      dailyBonus: "Tages-Challenge gemeistert: +600 Bonus-Punkte.",
+      miss: (d, comboKept) => `Daneben. Du verlierst ${d} HP.${comboKept ? " Relikt rettet halbe Combo." : ""}`,
+      gameOver: (s) => `Niederlage mit ${s} Punkten. Sieh dir deine Run-Auswertung an.`,
       relicTitle: "Boss besiegt! Wähle ein Relikt:",
       relicDesc: "Wähle eine dauerhafte Verbesserung für deinen weiteren Run:",
-      relicPicked: (name) => `✨ Relikt erhalten: ${name}!`,
+      relicPicked: (name) => `Relikt erhalten: ${name}.`,
       relics: [
-        { id: "vamp", icon: "🩸", name: "Wissens-Vampirismus", desc: "Heilt +8 HP bei jeder richtigen Antwort." },
-        { id: "crit", icon: "🎯", name: "Adlerauge", desc: "+15% kritische Trefferchance (1.6× Schaden)." },
-        { id: "flame", icon: "🔥", name: "Ewige Flamme", desc: "Bei einem Fehler halbiert sich deine Combo statt auf 0 zu fallen." },
-        { id: "gold", icon: "💎", name: "Goldrausch", desc: "+35% mehr Punkte aus allen Quellen." },
-        { id: "focus", icon: "🔮", name: "Fokus-Kristall", desc: "Starte jeden neuen Boss-Kampf mit +1 Fokus (MP) & sofort +1 MP." },
-        { id: "blade", icon: "⚔️", name: "Meisterklinge", desc: "+12 dauerhafter Basis-Schaden." },
-        { id: "titan", icon: "🛡️", name: "Titanen-Herz", desc: "+35 Max-HP und +45 Sofort-Heilung." },
-        { id: "swift", icon: "⚡", name: "Geistesblitz", desc: "Tempo-Bonus gibt doppelt so viel Bonusschaden (+40%)." }
+        { id: "vamp", icon: "V", name: "Wissens-Vampirismus", desc: "Heilt +8 HP bei jeder richtigen Antwort." },
+        { id: "crit", icon: "A", name: "Adlerauge", desc: "+15% kritische Trefferchance (1,6x Schaden)." },
+        { id: "flame", icon: "F", name: "Ewige Flamme", desc: "Bei einem Fehler halbiert sich deine Combo statt auf 0 zu fallen." },
+        { id: "gold", icon: "G", name: "Goldrausch", desc: "+35% mehr Punkte aus allen Quellen." },
+        { id: "focus", icon: "K", name: "Fokus-Kristall", desc: "Starte jeden neuen Boss-Kampf mit +1 Fokus (MP) und sofort +1 MP." },
+        { id: "blade", icon: "M", name: "Meisterklinge", desc: "+12 dauerhafter Basis-Schaden." },
+        { id: "titan", icon: "T", name: "Titanen-Herz", desc: "+35 Max-HP und +45 Sofort-Heilung." },
+        { id: "swift", icon: "B", name: "Geistesblitz", desc: "Tempo-Bonus gibt doppelt so viel Bonusschaden (+40%)." }
       ],
-      recapTitle: "📜 Run-Auswertung",
+      recapTitle: "Run-Auswertung",
       recapScore: "Endpunkte",
       recapBosses: "Bosse besiegt",
       recapAcc: "Trefferquote",
@@ -1604,41 +1632,41 @@
       recapPath: "Dein Wikipedia-Wissenspfad",
       recapRelics: "Gesammelte Relikte",
       recapMissed: "Das hättest du mitgenommen (Fehler-Rückblick)",
-      recapCopy: "📋 Ergebnis + Link kopieren",
-      recapCopied: "✅ Kopiert!",
-      recapAgain: "🔄 Neues Abenteuer",
-      resumeText: (t, s, l) => `Gespeicherter Run: „${t}“ · ${s} Pkt · Boss ${l}`,
-      resumeBtn: "▶️ Weiterspielen",
-      retryBtn: "↻ Nochmal versuchen",
+      recapCopy: "Ergebnis + Link kopieren",
+      recapCopied: "Kopiert!",
+      recapAgain: "Neues Abenteuer",
+      resumeText: (t, s, l) => `Gespeicherter Run: „${t}“, ${s} Pkt, Boss ${l}`,
+      resumeBtn: "Weiterspielen",
+      retryBtn: "Nochmal versuchen",
       timeoutErr: "Zeitüberschreitung. Wikipedia antwortet gerade nicht.",
-      dailyStreakText: (n) => `🔥 Daily-Streak: ${n} ${n === 1 ? "Tag" : "Tage"}`,
+      dailyStreakText: (n) => `Daily-Streak: ${n} ${n === 1 ? "Tag" : "Tage"}`,
       dailyModLabel: (name, desc) => `Heute aktiv: ${name} (${desc})`,
-      eliteModFogBlocked: "🌫️ Nebel-Modifikator blockiert deinen Späher-Skill!",
+      eliteModFogBlocked: "Nebel-Modifikator blockiert deinen Späher-Skill.",
       eliteMods: {
-        fog: { icon: "🌫️", name: "Nebel", desc: "Späher-Skill gesperrt" },
-        storm: { icon: "⚡", name: "Wissenssturm", desc: "+50% XP & Tempo-Bonus" },
-        armor: { icon: "🛡️", name: "Panzer", desc: "Normale Treffer 0.75× · Crits 2.0×" }
+        fog: { icon: "", name: "Nebel", desc: "Späher-Skill gesperrt" },
+        storm: { icon: "", name: "Wissenssturm", desc: "+50% XP und Tempo-Bonus" },
+        armor: { icon: "", name: "Panzer", desc: "Normale Treffer 0,75x, Crits 2,0x" }
       },
       dailyMods: [
-        { id: "doubleCrit", icon: "💥", name: "Doppelter Crit", desc: "Kritische Treffer richten 2.2× Schaden an" },
-        { id: "bonusPts", icon: "💎", name: "Goldener Tag", desc: "+40% mehr Punkte im Daily-Run" },
-        { id: "focusBoost", icon: "🔮", name: "Voller Fokus", desc: "Start mit 2 Fokus-MP" },
-        { id: "vampDay", icon: "🩸", name: "Regeneration", desc: "Jeder Treffer heilt +5 HP" }
+        { id: "doubleCrit", icon: "", name: "Doppelter Crit", desc: "Kritische Treffer richten 2,2x Schaden an" },
+        { id: "bonusPts", icon: "", name: "Goldener Tag", desc: "+40% mehr Punkte im Daily-Run" },
+        { id: "focusBoost", icon: "", name: "Voller Fokus", desc: "Start mit 2 Fokus-MP" },
+        { id: "vampDay", icon: "", name: "Regeneration", desc: "Jeder Treffer heilt +5 HP" }
       ],
-      pathLabel: "🧭 Wissenspfad:",
+      pathLabel: "Wissenspfad:",
       privacyBtn: "Datenschutzerklärung",
       imprintBtn: "Impressum",
       imprintTitle: "Impressum (Angaben gemäß § 5 DDG)",
       imprintHtml: `<p><strong>Angaben gemäß § 5 DDG</strong><br />Selim Inal<br />Determeyerstraße 175<br />33334 Gütersloh<br />Deutschland</p><p><strong>Kontakt</strong><br />E-Mail: <a href="mailto:studioselim00@gmail.com">studioselim00@gmail.com</a><br />Telefon: <a href="tel:+4915560086098">+49 155 60086098</a></p><p><strong>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</strong><br />Selim Inal, Determeyerstraße 175, 33334 Gütersloh</p><p><strong>Hinweis zu externen Inhalten</strong><br />Die Quiz-Inhalte, Bilder und Links stammen live aus der öffentlichen Wikipedia-API (CC BY-SA 4.0). Auf die Inhalte verlinkter externer Seiten habe ich keinen Einfluss.</p>`,
       resetBtn: "Spielstand zurücksetzen",
       closeBtn: "Schließen",
-      saveRestored: "💾 Gespeicherter Run wiederhergestellt!",
-      saveCleared: "🗑️ Spielstand zurückgesetzt.",
+      saveRestored: "Gespeicherter Run wiederhergestellt.",
+      saveCleared: "Spielstand zurückgesetzt.",
       privacyTitle: "Datenschutzerklärung (WikiQuest)",
       privacyHtml: `<p>Diese Web-App speichert und verarbeitet so wenig Daten wie möglich:</p><ul><li><strong>Keine eigenen Server &amp; kein Tracking:</strong> Es werden keine Cookies, keine Analyse-Tools und keine Nutzerkonten verwendet.</li><li><strong>Hosting (Vercel):</strong> Diese Web-App wird über Vercel Inc. (340 S Lemon Ave #4133, Walnut, CA 91789, USA) bereitgestellt. Beim Aufruf der Seite werden technisch bedingt Zugriffsdaten (z. B. IP-Adresse, Zeitpunkt, Browsertyp) in Server-Logs verarbeitet. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren und stabilen Bereitstellung). Weitere Informationen findest du in der <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Datenschutzerklärung von Vercel</a>.</li><li><strong>Lokaler Spielstand (localStorage):</strong> Dein aktueller Spielstand (Punkte, Level, HP, Relikte, Thema) wird ausschließlich lokal in deinem Browser gespeichert, damit du jederzeit weiterspielen kannst. Du kannst ihn jederzeit über „Spielstand zurücksetzen“ löschen.</li><li><strong>Wikipedia-API (Wikimedia Foundation):</strong> Wenn du ein Thema suchst oder Fragen lädst, ruft dein Browser direkt die öffentliche Wikipedia-API (de/en.wikipedia.org) sowie Artikelbilder (upload.wikimedia.org) auf. Dabei wird deine IP-Adresse technisch bedingt an die Server der Wikimedia Foundation übermittelt (siehe <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy" target="_blank" rel="noopener noreferrer">Wikimedia Privacy Policy</a>).</li></ul>`,
-      achTitle: "🏆 Erfolge (Achievements)",
-      achUnlocked: (title) => `🏆 Erfolg freigeschaltet: ${title}!`,
-      hsTitle: "🏅 Lokale Highscores (Top 5)",
+      achTitle: "Erfolge",
+      achUnlocked: (title) => `Erfolg freigeschaltet: ${title}.`,
+      hsTitle: "Lokale Highscores (Top 5)",
       hsEmpty: "Noch keine Highscores gespeichert. Spiele eine Runde!",
       legalHtml: `© 2026 <strong>Selim Inal</strong> · WikiQuest (MIT-Lizenz, frei teilbar).<br />Inhalte, Bilder &amp; Fragen stammen live aus <a href="https://de.wikipedia.org" target="_blank" rel="noopener noreferrer">Wikipedia</a> (Texte lizenziert unter <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>). Wikipedia® ist eine eingetragene Marke der Wikimedia Foundation, Inc. (inoffizielles Lernprojekt, ohne Gewähr).`
     },
@@ -1653,10 +1681,10 @@
       diffHard: "Hard",
       diffRandom: "Random",
       diffMeta: {
-        easy: "1.0× Pts · gentle damage",
-        medium: "1.2× Pts · balanced",
-        hard: "1.6× Pts · deep-dive facts",
-        random: "1.35× Pts · mixed"
+        easy: "1.0x pts, gentle damage",
+        medium: "1.2x pts, balanced",
+        hard: "1.6x pts, deep-dive facts",
+        random: "1.35x pts, mixed"
       },
       classesTitle: "1. Choose Your Hero Class",
       diffSectionTitle: "2. Difficulty",
@@ -1665,64 +1693,64 @@
       classes: {
         scholar: {
           name: "Scholar",
-          icon: "🧙",
-          desc: "+20% Score & XP · Starts with 1 Focus · 95 HP"
+          icon: "S",
+          desc: "+20% score and XP, starts with 1 Focus, 95 HP"
         },
         blade: {
           name: "Blademaster",
-          icon: "⚔️",
-          desc: "30 Base ATK · 25% Crit Chance (1.6×) · 100 HP"
+          icon: "B",
+          desc: "30 base ATK, 25% crit chance (1.6x), 100 HP"
         },
         guardian: {
           name: "Guardian",
-          icon: "🛡️",
-          desc: "130 Max HP · Starts every boss with Aegis Shield"
+          icon: "G",
+          desc: "130 max HP, starts every boss with Aegis Shield"
         }
       },
       quickTopics: [
-        { label: "🌌 Black Holes", query: "Black hole" },
-        { label: "🏛️ Roman Empire", query: "Roman Empire" },
-        { label: "🧬 Photosynthesis", query: "Photosynthesis" },
-        { label: "🤖 Artificial Intelligence", query: "Artificial intelligence" },
-        { label: "☕ Coffee", query: "Coffee" },
-        { label: "🌋 Plate Tectonics", query: "Plate tectonics" }
+        { label: "Black Holes", query: "Black hole" },
+        { label: "Roman Empire", query: "Roman Empire" },
+        { label: "Photosynthesis", query: "Photosynthesis" },
+        { label: "Artificial Intelligence", query: "Artificial intelligence" },
+        { label: "Coffee", query: "Coffee" },
+        { label: "Plate Tectonics", query: "Plate tectonics" }
       ],
       placeholder: "Enter any Wikipedia topic (e.g. Quantum mechanics, Japan, Dinosaurs)...",
       start: "Start",
-      randomBtn: "🎲 Random",
-      dailyBtn: "📅 Daily Challenge",
-      dailyDoneBtn: "✅ Daily Done",
-      newTopicBtn: "🔍 Change Topic",
-      quitBtn: "✕ Quit Run",
+      randomBtn: "Random",
+      dailyBtn: "Daily Challenge",
+      dailyDoneBtn: "Daily Done",
+      newTopicBtn: "Change Topic",
+      quitBtn: "Quit Run",
       quitTitle: "Abort current run",
       runAborted: "Run aborted. Start a new topic anytime!",
-      shopBtn: "🛒 Shop",
-      shopTitle: "🛒 Gear & Potions",
-      atkLabel: (a, crit) => `ATK: ${a} · Crit: ${Math.round(crit * 100)}%`,
-      healBtn: "❤️ Healing Potion (+45 HP)",
-      focusBtn: "🔮 Focus Elixir (+2 MP)",
-      atkBtn: "⚔️ Runeblade (+10 ATK)",
-      maxHpBtn: "🛡️ Plate Armor (+30 Max HP)",
+      shopBtn: "Shop",
+      shopTitle: "Gear & Potions",
+      atkLabel: (a, crit) => `ATK ${a}, Crit ${Math.round(crit * 100)}%`,
+      healBtn: "Healing Potion (+45 HP)",
+      focusBtn: "Focus Elixir (+2 MP)",
+      atkBtn: "Runeblade (+10 ATK)",
+      maxHpBtn: "Plate Armor (+30 Max HP)",
       pts: "Pts",
-      boughtHeal: "❤️ Drank Healing Potion! +45 HP.",
-      boughtFocus: "🔮 Drank Focus Elixir! +2 Focus Energy.",
-      boughtAtk: "⚔️ Forged Runeblade! +10 Base Damage.",
-      boughtMaxHp: "🛡️ Equipped Plate Armor! +30 Max HP & +30 HP.",
+      boughtHeal: "Drank Healing Potion: +45 HP.",
+      boughtFocus: "Drank Focus Elixir: +2 Focus Energy.",
+      boughtAtk: "Forged Runeblade: +10 base damage.",
+      boughtMaxHp: "Equipped Plate Armor: +30 max HP and +30 HP.",
       skills: {
         scan: { name: "Scout", cost: 1, hint: "Eliminates wrong options (Q)" },
-        overdrive: { name: "Overdrive", cost: 2, hint: "Next hit deals 2× Crit damage (W)" },
-        shield: { name: "Aegis Shield", cost: 2, hint: "Blocks next mistake & keeps combo (E)" }
+        overdrive: { name: "Overdrive", cost: 2, hint: "Next hit deals 2x crit damage (W)" },
+        shield: { name: "Aegis Shield", cost: 2, hint: "Blocks next mistake and keeps combo (E)" }
       },
-      skillUsedScan: "🔍 Scout Eye active! Wrong options eliminated.",
-      skillUsedScanTf: (hint) => `🔍 Scout Hint: ${hint}`,
-      skillUsedOverdrive: "⚡ Overdrive charged! Your next hit strikes critically for 2× damage!",
-      skillUsedShield: "🛡️ Aegis Shield raised! The next counterattack will be blocked completely.",
-      shieldBlocked: "🛡️ Aegis Shield absorbed the blow! Your combo stays intact!",
-      shieldActiveTag: "🛡️ Shield Active",
-      overdriveActiveTag: "⚡ 2× Crit Ready",
-      rageTag: "🔥 RAGE PHASE (+50% DMG)",
-      eliteTag: "👑 ELITE BOSS",
-      speedBonus: "⚡ Speed Bonus (optional)",
+      skillUsedScan: "Scout Eye active. Wrong options eliminated.",
+      skillUsedScanTf: (hint) => `Scout Hint: ${hint}`,
+      skillUsedOverdrive: "Overdrive charged. Your next hit strikes critically for 2x damage.",
+      skillUsedShield: "Aegis Shield raised. The next counterattack will be blocked.",
+      shieldBlocked: "Aegis Shield absorbed the blow. Your combo stays intact.",
+      shieldActiveTag: "Shield Active",
+      overdriveActiveTag: "2x Crit Ready",
+      rageTag: "RAGE PHASE (+50% DMG)",
+      eliteTag: "ELITE BOSS",
+      speedBonus: "Speed Bonus (optional)",
       next: "Next Question →",
       disambigTitle: "Multiple articles found. Which one did you mean?",
       initialLog: "Pick a class and any Wikipedia topic to begin.",
@@ -1734,39 +1762,39 @@
       apiErr: (m) => "Wikipedia connection error: " + m,
       thisTopic: "this topic",
       qTypeLabels: {
-        fact: "📜 Fact Check",
-        cloze: "🧩 Fill the Blank",
-        tf: "⚡ True or False",
-        who: "🎭 Who Am I?"
+        fact: "Fact Check",
+        cloze: "Fill the Blank",
+        tf: "True or False",
+        who: "Who Am I?"
       },
       promptFact: (t) => `Which statement is true about "${t}"?`,
       promptCloze: (t) => `Which term completes this fact about "${t}"?`,
       promptTf: (t) => `Does this statement belong to the article "${t}"?`,
       promptWho: () => `Which Wikipedia article is described below?`,
-      tfTrue: "✅ Yes, true",
-      tfFalse: "❌ No, false",
-      tfRevealTrue: (title) => `✅ True. This comes directly from "${title}".`,
-      tfRevealFalse: (srcTitle) => `❌ False. This actually comes from "${srcTitle}".`,
+      tfTrue: "Yes, true",
+      tfFalse: "No, false",
+      tfRevealTrue: (title) => `True. This comes directly from "${title}".`,
+      tfRevealFalse: (srcTitle) => `False. This actually comes from "${srcTitle}".`,
       learnMore: "Read original article ↗",
-      hit: (d, crit, speed) => `${crit ? "💥 CRITICAL HIT!" : "💥 Direct Hit!"} ${d} damage to boss${speed ? " (incl. ⚡ Speed Bonus!)" : "!"}`,
-      bossDefeated: (pts) => `🏆 Boss defeated! +${pts} Points & +25 HP. Choose your Roguelite Relic!`,
-      dailyBonus: "📅 Daily Challenge cleared! +600 Bonus Points!",
-      miss: (d, comboKept) => `💢 Wrong! You lose ${d} HP.${comboKept ? " 🔥 Relic saved half your combo!" : ""}`,
-      gameOver: (s) => `💀 Defeated with ${s} points! Check your Run Recap.`,
+      hit: (d, crit, speed) => `${crit ? "Critical hit!" : "Direct hit!"} ${d} damage to boss${speed ? " (incl. Speed Bonus)" : ""}.`,
+      bossDefeated: (pts) => `Boss defeated: +${pts} points and +25 HP. Choose your relic.`,
+      dailyBonus: "Daily Challenge cleared: +600 bonus points.",
+      miss: (d, comboKept) => `Wrong. You lose ${d} HP.${comboKept ? " Relic saved half your combo." : ""}`,
+      gameOver: (s) => `Defeated with ${s} points. Check your Run Recap.`,
       relicTitle: "Boss defeated! Choose a relic:",
       relicDesc: "Pick a permanent upgrade for the rest of this run:",
-      relicPicked: (name) => `✨ Relic acquired: ${name}!`,
+      relicPicked: (name) => `Relic acquired: ${name}.`,
       relics: [
-        { id: "vamp", icon: "🩸", name: "Knowledge Leech", desc: "Heal +8 HP on every correct answer." },
-        { id: "crit", icon: "🎯", name: "Eagle Eye", desc: "+15% critical hit chance (1.6× damage)." },
-        { id: "flame", icon: "🔥", name: "Eternal Flame", desc: "Mistakes halve your combo instead of resetting to 0." },
-        { id: "gold", icon: "💎", name: "Gold Rush", desc: "+35% more points from all sources." },
-        { id: "focus", icon: "🔮", name: "Focus Crystal", desc: "Start every boss fight with +1 Focus (MP) & gain +1 MP now." },
-        { id: "blade", icon: "⚔️", name: "Master Blade", desc: "+12 permanent Base Damage." },
-        { id: "titan", icon: "🛡️", name: "Titan Heart", desc: "+35 Max HP and +45 instant heal." },
-        { id: "swift", icon: "⚡", name: "Flash of Insight", desc: "Speed Bonus grants double bonus damage (+40%)." }
+        { id: "vamp", icon: "L", name: "Knowledge Leech", desc: "Heal +8 HP on every correct answer." },
+        { id: "crit", icon: "E", name: "Eagle Eye", desc: "+15% critical hit chance (1.6x damage)." },
+        { id: "flame", icon: "F", name: "Eternal Flame", desc: "Mistakes halve your combo instead of resetting to 0." },
+        { id: "gold", icon: "G", name: "Gold Rush", desc: "+35% more points from all sources." },
+        { id: "focus", icon: "C", name: "Focus Crystal", desc: "Start every boss fight with +1 Focus (MP) and gain +1 MP now." },
+        { id: "blade", icon: "M", name: "Master Blade", desc: "+12 permanent base damage." },
+        { id: "titan", icon: "T", name: "Titan Heart", desc: "+35 max HP and +45 instant heal." },
+        { id: "swift", icon: "I", name: "Flash of Insight", desc: "Speed Bonus grants double bonus damage (+40%)." }
       ],
-      recapTitle: "📜 Run Summary",
+      recapTitle: "Run Summary",
       recapScore: "Final Score",
       recapBosses: "Bosses Slain",
       recapAcc: "Accuracy",
@@ -1774,41 +1802,41 @@
       recapPath: "Your Wikipedia Rabbit Hole",
       recapRelics: "Collected Relics",
       recapMissed: "Review Your Missed Facts",
-      recapCopy: "📋 Copy Result + Link",
-      recapCopied: "✅ Copied!",
-      recapAgain: "🔄 New Adventure",
-      resumeText: (t, s, l) => `Saved run: "${t}" · ${s} Pts · Boss ${l}`,
-      resumeBtn: "▶️ Resume Run",
-      retryBtn: "↻ Retry",
+      recapCopy: "Copy Result + Link",
+      recapCopied: "Copied!",
+      recapAgain: "New Adventure",
+      resumeText: (t, s, l) => `Saved run: "${t}", ${s} pts, Boss ${l}`,
+      resumeBtn: "Resume Run",
+      retryBtn: "Retry",
       timeoutErr: "Request timed out. Wikipedia is not responding right now.",
-      dailyStreakText: (n) => `🔥 Daily Streak: ${n} ${n === 1 ? "day" : "days"}`,
+      dailyStreakText: (n) => `Daily Streak: ${n} ${n === 1 ? "day" : "days"}`,
       dailyModLabel: (name, desc) => `Today's rule: ${name} (${desc})`,
-      eliteModFogBlocked: "🌫️ Fog modifier blocks your Scout skill!",
+      eliteModFogBlocked: "Fog modifier blocks your Scout skill.",
       eliteMods: {
-        fog: { icon: "🌫️", name: "Fog", desc: "Scout skill disabled" },
-        storm: { icon: "⚡", name: "Knowledge Storm", desc: "+50% XP & Speed Bonus" },
-        armor: { icon: "🛡️", name: "Armored", desc: "Normal hits 0.75× · Crits 2.0×" }
+        fog: { icon: "", name: "Fog", desc: "Scout skill disabled" },
+        storm: { icon: "", name: "Knowledge Storm", desc: "+50% XP and Speed Bonus" },
+        armor: { icon: "", name: "Armored", desc: "Normal hits 0.75x, crits 2.0x" }
       },
       dailyMods: [
-        { id: "doubleCrit", icon: "💥", name: "Double Crit", desc: "Critical hits deal 2.2× damage" },
-        { id: "bonusPts", icon: "💎", name: "Golden Day", desc: "+40% more points in Daily Run" },
-        { id: "focusBoost", icon: "🔮", name: "Full Focus", desc: "Start with 2 Focus MP" },
-        { id: "vampDay", icon: "🩸", name: "Regeneration", desc: "Every correct hit heals +5 HP" }
+        { id: "doubleCrit", icon: "", name: "Double Crit", desc: "Critical hits deal 2.2x damage" },
+        { id: "bonusPts", icon: "", name: "Golden Day", desc: "+40% more points in Daily Run" },
+        { id: "focusBoost", icon: "", name: "Full Focus", desc: "Start with 2 Focus MP" },
+        { id: "vampDay", icon: "", name: "Regeneration", desc: "Every correct hit heals +5 HP" }
       ],
-      pathLabel: "🧭 Knowledge Path:",
+      pathLabel: "Knowledge Path:",
       privacyBtn: "Privacy Policy",
       imprintBtn: "Legal Notice (Impressum)",
       imprintTitle: "Legal Notice (Impressum)",
       imprintHtml: `<p><strong>Information pursuant to § 5 DDG</strong><br />Selim Inal<br />Determeyerstraße 175<br />33334 Gütersloh<br />Germany</p><p><strong>Contact</strong><br />Email: <a href="mailto:studioselim00@gmail.com">studioselim00@gmail.com</a><br />Phone: <a href="tel:+4915560086098">+49 155 60086098</a></p><p><strong>Responsible for content pursuant to § 18 (2) MStV</strong><br />Selim Inal, Determeyerstraße 175, 33334 Gütersloh, Germany</p><p><strong>External content notice</strong><br />Quiz content, images, and links are fetched live from the public Wikipedia API (CC BY-SA 4.0). I have no influence over the contents of linked external websites.</p>`,
       resetBtn: "Reset Save",
       closeBtn: "Close",
-      saveRestored: "💾 Saved run restored!",
-      saveCleared: "🗑️ Saved progress cleared.",
+      saveRestored: "Saved run restored.",
+      saveCleared: "Saved progress cleared.",
       privacyTitle: "Privacy Policy (WikiQuest)",
       privacyHtml: `<p>This web app processes as little data as possible:</p><ul><li><strong>No own servers &amp; no tracking:</strong> No cookies, analytics, or user accounts are used.</li><li><strong>Hosting (Vercel):</strong> This web app is hosted via Vercel Inc. (340 S Lemon Ave #4133, Walnut, CA 91789, USA). When accessing the site, technical access data (e.g. IP address, timestamp, browser type) is processed in server logs on the legal basis of Art. 6(1)(f) GDPR (legitimate interest in secure and reliable delivery). For more details, see the <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Vercel Privacy Policy</a>.</li><li><strong>Local save (localStorage):</strong> Your progress (score, level, HP, relics, topic) is stored exclusively locally in your browser so you can continue anytime. You can delete it anytime via "Reset Save".</li><li><strong>Wikipedia API (Wikimedia Foundation):</strong> When you search a topic or load questions, your browser directly queries the public Wikipedia API (de/en.wikipedia.org) and article images (upload.wikimedia.org). For technical reasons, your IP address is transmitted to Wikimedia Foundation servers (see <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy" target="_blank" rel="noopener noreferrer">Wikimedia Privacy Policy</a>).</li></ul>`,
-      achTitle: "🏆 Achievements",
-      achUnlocked: (title) => `🏆 Achievement unlocked: ${title}!`,
-      hsTitle: "🏅 Local Highscores (Top 5)",
+      achTitle: "Achievements",
+      achUnlocked: (title) => `Achievement unlocked: ${title}.`,
+      hsTitle: "Local Highscores (Top 5)",
       hsEmpty: "No highscores yet. Play a round!",
       legalHtml: `© 2026 <strong>Selim Inal</strong> · WikiQuest (MIT License, freely shareable).<br />Content, images &amp; questions are fetched live from <a href="https://en.wikipedia.org" target="_blank" rel="noopener noreferrer">Wikipedia</a> (text licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>). Wikipedia® is a registered trademark of the Wikimedia Foundation, Inc. (unofficial educational project, no warranty).`
     }
