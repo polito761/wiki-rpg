@@ -1345,7 +1345,6 @@
         <div class="question-quote hidden" id="questionQuote"></div>
         <div class="options" id="options"></div>
         <div class="reveal-box hidden" id="revealBox"></div>
-        <div class="kb-hint" id="kbHint">Tastatur: 1–4 Antworten · Q/W/E Skills · Enter Weiter</div>
       </div>
     </section>
 
@@ -1572,7 +1571,6 @@
       tfRevealTrue: (title) => `✅ Richtig. Das stammt direkt aus „${title}“.`,
       tfRevealFalse: (srcTitle) => `❌ Falsch. Das stammt eigentlich aus „${srcTitle}“.`,
       learnMore: "Originalartikel lesen ↗",
-      kbHint: "Tastatur: 1–4 Antworten · Q/W/E Skills · Enter Weiter",
       hit: (d, crit, speed) => `${crit ? "💥 KRITISCHER TREFFER!" : "💥 Treffer!"} ${d} Schaden am Boss${speed ? " (inkl. ⚡ Tempo-Bonus!)" : "!"}`,
       bossDefeated: (pts, next) => `🏆 Boss besiegt! +${pts} Punkte & +25 HP. Wähle jetzt dein Roguelite-Relikt!`,
       dailyBonus: "📅 Tages-Challenge gemeistert! +600 Bonus-Punkte!",
@@ -1740,7 +1738,6 @@
       tfRevealTrue: (title) => `✅ True. This comes directly from "${title}".`,
       tfRevealFalse: (srcTitle) => `❌ False. This actually comes from "${srcTitle}".`,
       learnMore: "Read original article ↗",
-      kbHint: "Keys: 1–4 Answer · Q/W/E Skills · Enter Next",
       hit: (d, crit, speed) => `${crit ? "💥 CRITICAL HIT!" : "💥 Direct Hit!"} ${d} damage to boss${speed ? " (incl. ⚡ Speed Bonus!)" : "!"}`,
       bossDefeated: (pts) => `🏆 Boss defeated! +${pts} Points & +25 HP. Choose your Roguelite Relic!`,
       dailyBonus: "📅 Daily Challenge cleared! +600 Bonus Points!",
@@ -2015,7 +2012,6 @@
     questionQuote: $("questionQuote"),
     options: $("options"),
     revealBox: $("revealBox"),
-    kbHint: $("kbHint"),
     logWrap: $("log"),
     log: $("logText"),
     retryBtn: $("retryBtn"),
@@ -2559,7 +2555,6 @@
     el.disambigTitle.textContent = t.disambigTitle;
     el.pathLabel.textContent = t.pathLabel;
     el.speedLabel.textContent = t.speedBonus;
-    el.kbHint.textContent = t.kbHint;
     el.legalFooter.innerHTML = t.legalHtml;
     el.openImprintBtn.textContent = t.imprintBtn;
     el.imprintTitle.textContent = t.imprintTitle;
@@ -3004,12 +2999,25 @@
       .trim();
   }
 
+  const MASK_STOPWORDS = new Set([
+    "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem", "einer", "eines",
+    "in", "im", "von", "vom", "und", "oder", "für", "zu", "zum", "zur", "mit", "auf", "bei",
+    "als", "ist", "sind", "war", "waren", "aus", "an", "am", "nach", "über", "unter", "vor",
+    "bis", "nicht", "auch", "noch", "nur", "sich", "wie", "sehr", "mehr", "wird",
+    "the", "and", "for", "with", "from", "into", "that", "this", "are", "was", "were", "has", "have"
+  ]);
+
+  function countPlaceholders(text, ph) {
+    if (!text) return 0;
+    return (text.match(new RegExp(escapeRegExp(ph), "g")) || []).length;
+  }
+
   function getMaskTokens(title) {
     return stripParens(title)
       .toLowerCase()
       .replace(/[^a-zäöüß0-9\s]/g, " ")
       .split(/\s+/)
-      .filter(w => w.length >= 4 && !STOP_WORDS.has(w) && !GENERIC_WORDS.has(w));
+      .filter(w => w.length >= 4 && !STOP_WORDS.has(w) && !GENERIC_WORDS.has(w) && !MASK_STOPWORDS.has(w));
   }
 
   function maskWhoClue(sentence, title) {
@@ -3025,13 +3033,27 @@
     return out;
   }
 
+  function hasSignificantTitleLeak(text, title) {
+    const base = stripParens(title);
+    if (base.length > 3 && new RegExp(`(?<![a-zA-ZäöüßÄÖÜ0-9])${escapeRegExp(base)}(?![a-zA-ZäöüßÄÖÜ0-9])`, "i").test(text)) {
+      return true;
+    }
+    const toks = getMaskTokens(title).filter(w => w.length > 3);
+    return toks.some(tok => new RegExp(`(?<![a-zA-ZäöüßÄÖÜ0-9])${escapeRegExp(tok)}(?![a-zA-ZäöüßÄÖÜ0-9])`, "i").test(text));
+  }
+
   function maskWithBlank(sentence, title) {
     let out = maskTitleSmart(sentence, title, "___");
-    const core = getMaskTokens(title);
-    for (const tok of core) {
-      if (tok.length >= 4) {
-        const stem = tok.length >= 9 ? tok.slice(0, -2) : tok;
-        out = out.replace(new RegExp(`(?<![a-zA-ZäöüßÄÖÜ0-9])${umlautFuzzyPattern(stem)}[a-zäöüß]{0,6}(?![a-zA-ZäöüßÄÖÜ0-9])`, "gi"), "___");
+    // Mask remaining clear main keywords (> 4 chars, never stopwords), strictly stopping before shredding the sentence (> 2 blanks)
+    const mainTerms = getMaskTokens(title)
+      .filter(tok => tok.length > 4)
+      .sort((a, b) => b.length - a.length);
+    for (const main of mainTerms) {
+      if (countPlaceholders(out, "___") >= 2) break;
+      const stem = main.length >= 9 ? main.slice(0, -2) : main;
+      const mainRe = new RegExp(`(?<![a-zA-ZäöüßÄÖÜ0-9])${umlautFuzzyPattern(stem)}[a-zäöüß]{0,6}(?![a-zA-ZäöüßÄÖÜ0-9])`, "i");
+      if (mainRe.test(out)) {
+        out = out.replace(mainRe, "___");
       }
     }
     out = stripSynonymAndMetaParens(out, title, "___");
@@ -3239,6 +3261,7 @@
 
   function buildWhoQuestion(rawSentence, articleTitle, relatedTitles, qDiff, t) {
     const clue = maskWhoClue(rawSentence, articleTitle);
+    if (countPlaceholders(clue, "???") > 2) return null;
     const pickedLinks = [];
     for (const rt of shuffle(relatedTitles)) {
       if (titlesReferToSameConcept(rt, articleTitle)) continue;
@@ -3270,6 +3293,7 @@
     const isTrue = Math.random() < 0.5 || cleanRelated.length === 0;
     if (isTrue) {
       const statement = maskWithBlank(rawSentence, articleTitle);
+      if (countPlaceholders(statement, "___") > 2 || hasSignificantTitleLeak(statement, articleTitle)) return null;
       return {
         type: "tf",
         articleTitle,
@@ -3287,6 +3311,7 @@
     } else {
       const pick = shuffle(cleanRelated)[0];
       const statement = maskWithBlank(pick.raw, pick.title);
+      if (countPlaceholders(statement, "___") > 2) return null;
       return {
         type: "tf",
         articleTitle,
@@ -3327,6 +3352,7 @@
 
   function buildFactQuestion(rawSentence, articleTitle, relatedBundle, qDiff, t, targetExtract = "") {
     const correct = maskWithBlank(rawSentence, articleTitle);
+    if (countPlaceholders(correct, "___") > 2 || hasSignificantTitleLeak(correct, articleTitle)) return null;
     const hasTag = correct.includes("___");
     const candidates = shuffle(relatedBundle)
       .filter(item =>
@@ -3335,8 +3361,9 @@
       )
       .map(item => {
         const m = maskWithBlank(item.raw, item.title);
-        return { text: m, hasTag: m.includes("___") };
-      });
+        return { text: m, hasTag: m.includes("___"), blanks: countPlaceholders(m, "___") };
+      })
+      .filter(c => c.blanks <= 2);
     candidates.sort((a, b) => (b.hasTag === hasTag ? 1 : 0) - (a.hasTag === hasTag ? 1 : 0));
     const wrongs = [];
     for (const c of candidates) {

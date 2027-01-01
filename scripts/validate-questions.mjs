@@ -245,6 +245,16 @@ function validateQuestion(q, violations) {
     if (ROBOT_TEMPLATE_RE.test(text)) {
       violations.push({ rule: 'ROBOT_TEMPLATE', ctx, detail: `${label}: "${text.slice(0, 90)}"` });
     }
+
+    // Rule 6: Too many blanks (shredded sentences like "___ ist gemäß der Definition ___ Initiative ___")
+    const blankCount = (text.match(/___/g) || []).length;
+    if (blankCount > 2) {
+      violations.push({ rule: 'TOO_MANY_BLANKS', ctx, detail: `${label} has ${blankCount}x "___": "${text.slice(0, 100)}"` });
+    }
+    const whoBlankCount = (text.match(/\?\?\?/g) || []).length;
+    if (whoBlankCount > 2) {
+      violations.push({ rule: 'TOO_MANY_BLANKS', ctx, detail: `${label} has ${whoBlankCount}x "???": "${text.slice(0, 100)}"` });
+    }
   }
 
   // Rule 1: Self-Leak (for Who Am I, TF when statement belongs to target article, and Fact correct option)
@@ -280,6 +290,24 @@ const fakeT = {
 
 async function main() {
   console.log(`Loaded generator from: ${path.relative(rootDir, htmlPath)}`);
+
+  // Synthetic sanity check: stopwords must never be masked & multi-word titles must not shred sentences
+  const stopCheckSample = 'KI in der Produktion ist neben Vernetzung und moderner Robotik als dritte große Säule der Digitalen Initiative anzusehen.';
+  const stopCheckMasked = sb.maskWithBlank(stopCheckSample, 'KI in der Produktion');
+  if ((stopCheckMasked.match(/___/g) || []).length > 2) {
+    console.error('FAIL: [TOO_MANY_BLANKS] Synthetic multi-word masking shredded sentence:', stopCheckMasked);
+    process.exit(1);
+  }
+  const stopOnlyMasked = sb.maskWithBlank('Das ist eine Frage mit in und von für den Test.', 'der die das in im von und für zu mit auf bei als ist ein eine');
+  if (stopOnlyMasked.includes('___')) {
+    console.error('FAIL: [STOPWORD_MASKED] Stopwords were masked:', stopOnlyMasked);
+    process.exit(1);
+  }
+  if (/Tastatur:\s*1–4/.test(html)) {
+    console.error('FAIL: [UI_JUNK] Keyboard hint footer still present in HTML!');
+    process.exit(1);
+  }
+
   console.log(`Fetching ${TEST_TITLES.length} real German Wikipedia articles...`);
 
   const articleMap = await fetchArticlesBatch(TEST_TITLES, false);
