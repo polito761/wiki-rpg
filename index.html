@@ -932,6 +932,64 @@
     .relic-option strong { font-family: var(--font-display); display: block; color: var(--gold); font-size: 1rem; }
     .relic-option small { color: var(--muted); font-weight: 400; font-size: 0.82rem; line-height: 1.38; }
 
+    /* Twitch Chat Mode */
+    .twitch-poll {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid #9146ff;
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .twitch-poll-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+    .twitch-poll-head strong { color: var(--text); font-weight: 600; }
+    .twitch-vote-row {
+      display: grid;
+      grid-template-columns: 22px 1fr 64px;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      color: var(--text);
+    }
+    .twitch-vote-track {
+      height: 8px;
+      border-radius: 99px;
+      background: var(--surface-3);
+      overflow: hidden;
+    }
+    .twitch-vote-fill {
+      height: 100%;
+      width: 0%;
+      background: #9146ff;
+      transition: width 0.2s ease;
+    }
+    .twitch-vote-num { text-align: right; color: var(--muted); font-size: 0.74rem; }
+    .twitch-form { display: flex; gap: 8px; flex-wrap: wrap; }
+    .twitch-form input { flex: 1; min-width: 180px; }
+    .twitch-status {
+      font-size: 0.82rem;
+      font-family: var(--font-mono);
+      color: var(--muted);
+      padding: 6px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .twitch-status.connected { border-color: #3ca370; color: #7ae2ac; }
+    .twitch-status.error { border-color: #e85d5d; color: #f49b9b; }
+    .icon-btn.twitch-live { border-color: #9146ff; color: #d6b8ff; }
+
     /* Run Recap */
     .recap-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .recap-rank {
@@ -1232,6 +1290,7 @@
         <span class="stat-pill"><span id="lblLevel">Boss</span> <b id="level">1</b></span>
         <button type="button" class="icon-btn" id="openAchBtn">Erfolge 0/12</button>
         <button type="button" class="icon-btn" id="openHsBtn">Top 5</button>
+        <button type="button" class="icon-btn" id="openTwitchBtn">Twitch</button>
         <button type="button" class="icon-btn active" id="soundToggleBtn" title="Sound" aria-label="Sound"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
       </div>
     </header>
@@ -1376,6 +1435,13 @@
         <div class="question-text" id="questionText">Lade Frage...</div>
         <div class="question-quote hidden" id="questionQuote"></div>
         <div class="options" id="options"></div>
+        <div class="twitch-poll hidden" id="twitchPoll" aria-live="polite">
+          <div class="twitch-poll-head">
+            <strong id="twitchPollTitle">Twitch-Chat-Abstimmung</strong>
+            <span id="twitchPollTotal">0 Stimmen</span>
+          </div>
+          <div id="twitchPollBars"></div>
+        </div>
         <div class="reveal-box hidden" id="revealBox"></div>
       </div>
     </section>
@@ -1472,6 +1538,26 @@
       <h2 id="achTitle">Erfolge</h2>
       <div class="ach-list" id="achList"></div>
       <button type="button" id="closeAchBtn">Schließen</button>
+    </div>
+  </div>
+
+  <!-- TWITCH CHAT MODAL -->
+  <div class="modal-backdrop hidden" id="twitchModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h2 id="twitchModalTitle">Twitch-Chat-Modus</h2>
+      <p id="twitchModalDesc" style="font-size:0.88rem;color:var(--muted);line-height:1.45;">
+        Verbinde einen öffentlichen Twitch-Kanal, damit Zuschauer live im Chat mit 1, 2, 3 oder 4 (bei Wahr/Falsch auch ja/nein) abstimmen können. Kein Login und kein Server nötig.
+      </p>
+      <form class="twitch-form" id="twitchForm" autocomplete="off">
+        <input type="text" id="twitchChannelInput" placeholder="Kanalname (z. B. gronkh)" aria-label="Twitch channel name" />
+        <button type="submit" id="twitchConnectBtn">Verbinden</button>
+        <button type="button" class="btn-secondary hidden" id="twitchDisconnectBtn">Trennen</button>
+      </form>
+      <div class="twitch-status" id="twitchStatus">Status: Getrennt</div>
+      <p id="twitchHint" style="font-size:0.78rem;color:var(--muted);line-height:1.4;">
+        Jeder Zuschauer hat eine Stimme pro Frage und kann sie durch eine neue Zahl aktualisieren. Die Verbindung läuft direkt in deinem Browser über Twitch IRC (read-only).
+      </p>
+      <button type="button" class="btn-secondary" id="closeTwitchBtn">Schließen</button>
     </div>
   </div>
 
@@ -1663,7 +1749,7 @@
       saveRestored: "Gespeicherter Run wiederhergestellt.",
       saveCleared: "Spielstand zurückgesetzt.",
       privacyTitle: "Datenschutzerklärung (WikiQuest)",
-      privacyHtml: `<p>Diese Web-App speichert und verarbeitet so wenig Daten wie möglich:</p><ul><li><strong>Keine eigenen Server &amp; kein Tracking:</strong> Es werden keine Cookies, keine Analyse-Tools und keine Nutzerkonten verwendet.</li><li><strong>Hosting (Vercel):</strong> Diese Web-App wird über Vercel Inc. (340 S Lemon Ave #4133, Walnut, CA 91789, USA) bereitgestellt. Beim Aufruf der Seite werden technisch bedingt Zugriffsdaten (z. B. IP-Adresse, Zeitpunkt, Browsertyp) in Server-Logs verarbeitet. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren und stabilen Bereitstellung). Weitere Informationen findest du in der <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Datenschutzerklärung von Vercel</a>.</li><li><strong>Lokaler Spielstand (localStorage):</strong> Dein aktueller Spielstand (Punkte, Level, HP, Relikte, Thema) wird ausschließlich lokal in deinem Browser gespeichert, damit du jederzeit weiterspielen kannst. Du kannst ihn jederzeit über „Spielstand zurücksetzen“ löschen.</li><li><strong>Wikipedia-API (Wikimedia Foundation):</strong> Wenn du ein Thema suchst oder Fragen lädst, ruft dein Browser direkt die öffentliche Wikipedia-API (de/en.wikipedia.org) sowie Artikelbilder (upload.wikimedia.org) auf. Dabei wird deine IP-Adresse technisch bedingt an die Server der Wikimedia Foundation übermittelt (siehe <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy" target="_blank" rel="noopener noreferrer">Wikimedia Privacy Policy</a>).</li></ul>`,
+      privacyHtml: `<p>Diese Web-App speichert und verarbeitet so wenig Daten wie möglich:</p><ul><li><strong>Keine eigenen Server &amp; kein Tracking:</strong> Es werden keine Cookies, keine Analyse-Tools und keine Nutzerkonten verwendet.</li><li><strong>Hosting (Vercel):</strong> Diese Web-App wird über Vercel Inc. (340 S Lemon Ave #4133, Walnut, CA 91789, USA) bereitgestellt. Beim Aufruf der Seite werden technisch bedingt Zugriffsdaten (z. B. IP-Adresse, Zeitpunkt, Browsertyp) in Server-Logs verarbeitet. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren und stabilen Bereitstellung). Weitere Informationen findest du in der <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Datenschutzerklärung von Vercel</a>.</li><li><strong>Lokaler Spielstand (localStorage):</strong> Dein aktueller Spielstand (Punkte, Level, HP, Relikte, Thema) wird ausschließlich lokal in deinem Browser gespeichert, damit du jederzeit weiterspielen kannst. Du kannst ihn jederzeit über „Spielstand zurücksetzen“ löschen.</li><li><strong>Wikipedia-API (Wikimedia Foundation):</strong> Wenn du ein Thema suchst oder Fragen lädst, ruft dein Browser direkt die öffentliche Wikipedia-API (de/en.wikipedia.org) sowie Artikelbilder (upload.wikimedia.org) auf. Dabei wird deine IP-Adresse technisch bedingt an die Server der Wikimedia Foundation übermittelt (siehe <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy" target="_blank" rel="noopener noreferrer">Wikimedia Privacy Policy</a>).</li><li><strong>Optionaler Twitch-Chat-Modus:</strong> Nur wenn du selbst einen Kanal verbindest, öffnet dein Browser eine schreibgeschützte WebSocket-Verbindung zu <code>irc-ws.chat.twitch.tv</code> (anonym, ohne Login), um Chat-Stimmen (1 bis 4) lokal anzuzeigen.</li></ul>`,
       achTitle: "Erfolge",
       achUnlocked: (title) => `Erfolg freigeschaltet: ${title}.`,
       hsTitle: "Lokale Highscores (Top 5)",
@@ -1833,7 +1919,7 @@
       saveRestored: "Saved run restored.",
       saveCleared: "Saved progress cleared.",
       privacyTitle: "Privacy Policy (WikiQuest)",
-      privacyHtml: `<p>This web app processes as little data as possible:</p><ul><li><strong>No own servers &amp; no tracking:</strong> No cookies, analytics, or user accounts are used.</li><li><strong>Hosting (Vercel):</strong> This web app is hosted via Vercel Inc. (340 S Lemon Ave #4133, Walnut, CA 91789, USA). When accessing the site, technical access data (e.g. IP address, timestamp, browser type) is processed in server logs on the legal basis of Art. 6(1)(f) GDPR (legitimate interest in secure and reliable delivery). For more details, see the <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Vercel Privacy Policy</a>.</li><li><strong>Local save (localStorage):</strong> Your progress (score, level, HP, relics, topic) is stored exclusively locally in your browser so you can continue anytime. You can delete it anytime via "Reset Save".</li><li><strong>Wikipedia API (Wikimedia Foundation):</strong> When you search a topic or load questions, your browser directly queries the public Wikipedia API (de/en.wikipedia.org) and article images (upload.wikimedia.org). For technical reasons, your IP address is transmitted to Wikimedia Foundation servers (see <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy" target="_blank" rel="noopener noreferrer">Wikimedia Privacy Policy</a>).</li></ul>`,
+      privacyHtml: `<p>This web app processes as little data as possible:</p><ul><li><strong>No own servers &amp; no tracking:</strong> No cookies, analytics, or user accounts are used.</li><li><strong>Hosting (Vercel):</strong> This web app is hosted via Vercel Inc. (340 S Lemon Ave #4133, Walnut, CA 91789, USA). When accessing the site, technical access data (e.g. IP address, timestamp, browser type) is processed in server logs on the legal basis of Art. 6(1)(f) GDPR (legitimate interest in secure and reliable delivery). For more details, see the <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Vercel Privacy Policy</a>.</li><li><strong>Local save (localStorage):</strong> Your progress (score, level, HP, relics, topic) is stored exclusively locally in your browser so you can continue anytime. You can delete it anytime via "Reset Save".</li><li><strong>Wikipedia API (Wikimedia Foundation):</strong> When you search a topic or load questions, your browser directly queries the public Wikipedia API (de/en.wikipedia.org) and article images (upload.wikimedia.org). For technical reasons, your IP address is transmitted to Wikimedia Foundation servers (see <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy" target="_blank" rel="noopener noreferrer">Wikimedia Privacy Policy</a>).</li><li><strong>Optional Twitch Chat Mode:</strong> Only when you explicitly connect a channel does your browser open a read-only WebSocket connection to <code>irc-ws.chat.twitch.tv</code> (anonymous, no login) to display chat votes (1 to 4) locally.</li></ul>`,
       achTitle: "Achievements",
       achUnlocked: (title) => `Achievement unlocked: ${title}.`,
       hsTitle: "Local Highscores (Top 5)",
@@ -1984,6 +2070,21 @@
     level: $("level"),
     openAchBtn: $("openAchBtn"),
     openHsBtn: $("openHsBtn"),
+    openTwitchBtn: $("openTwitchBtn"),
+    twitchModal: $("twitchModal"),
+    twitchModalTitle: $("twitchModalTitle"),
+    twitchModalDesc: $("twitchModalDesc"),
+    twitchForm: $("twitchForm"),
+    twitchChannelInput: $("twitchChannelInput"),
+    twitchConnectBtn: $("twitchConnectBtn"),
+    twitchDisconnectBtn: $("twitchDisconnectBtn"),
+    twitchStatus: $("twitchStatus"),
+    twitchHint: $("twitchHint"),
+    closeTwitchBtn: $("closeTwitchBtn"),
+    twitchPoll: $("twitchPoll"),
+    twitchPollTitle: $("twitchPollTitle"),
+    twitchPollTotal: $("twitchPollTotal"),
+    twitchPollBars: $("twitchPollBars"),
     soundToggleBtn: $("soundToggleBtn"),
     lobby: $("lobby"),
     classesTitle: $("classesTitle"),
@@ -2612,6 +2713,24 @@
     el.closePrivacyBtn.textContent = t.closeBtn;
     el.privacyTitle.textContent = t.privacyTitle;
     el.privacyBody.innerHTML = t.privacyHtml;
+    if (el.twitchModalTitle) {
+      const isDe = state.lang === "de";
+      el.openTwitchBtn.textContent = twitchState.connected ? `Twitch: #${twitchState.channel}` : "Twitch";
+      el.twitchModalTitle.textContent = isDe ? "Twitch-Chat-Modus" : "Twitch Chat Mode";
+      el.twitchModalDesc.textContent = isDe
+        ? "Verbinde einen öffentlichen Twitch-Kanal, damit Zuschauer live im Chat mit 1, 2, 3 oder 4 (bei Wahr/Falsch auch ja/nein) abstimmen können. Kein Login und kein Server nötig."
+        : "Connect a public Twitch channel so viewers can vote live in chat with 1, 2, 3, or 4 (or yes/no on True/False). No login or server required.";
+      el.twitchChannelInput.placeholder = isDe ? "Kanalname (z. B. gronkh)" : "Channel name (e.g. pokimane)";
+      el.twitchConnectBtn.textContent = isDe ? "Verbinden" : "Connect";
+      el.twitchDisconnectBtn.textContent = isDe ? "Trennen" : "Disconnect";
+      el.twitchHint.textContent = isDe
+        ? "Jeder Zuschauer hat eine Stimme pro Frage und kann sie durch eine neue Zahl aktualisieren. Die Verbindung läuft direkt in deinem Browser über Twitch IRC (read-only)."
+        : "Each viewer gets one vote per question and can update it with a new number. Connects directly from your browser via read-only Twitch IRC.";
+      el.closeTwitchBtn.textContent = t.closeBtn;
+      el.twitchPollTitle.textContent = isDe ? `Chat-Abstimmung (#${twitchState.channel || "..."})` : `Chat Vote (#${twitchState.channel || "..."})`;
+      updateTwitchStatusUI();
+      renderTwitchPoll();
+    }
     renderClassGrid();
     renderQuickTopics();
     renderAchModal();
@@ -4187,6 +4306,7 @@
     el.skillScanBtn.dataset.used = "0";
     state.questionAnswered = false;
     state.currentQuestion = null;
+    resetTwitchVotes();
 
     const t = I18N[state.lang];
     el.questionText.textContent = t.loading(state.bossTitle || state.linkQueue[0] || state.currentTopic);
@@ -4245,6 +4365,7 @@
 
       el.options.innerHTML = "";
       el.options.className = `options ${q.type === "tf" ? "tf-grid" : ""}`;
+      renderTwitchPoll();
 
       q.options.forEach((opt, idx) => {
         const btn = document.createElement("button");
@@ -4674,6 +4795,210 @@
       el.startBtn.disabled = false;
     }
   };
+
+  // --- Client-side Twitch Chat Voting (Anonymous Read-Only IRC WebSocket) ---
+  const twitchState = {
+    ws: null,
+    channel: "",
+    connected: false,
+    connecting: false,
+    error: "",
+    votesByUser: new Map()
+  };
+
+  function normalizeTwitchChannel(raw) {
+    return (raw || "")
+      .trim()
+      .replace(/^https?:\/\/(?:www\.)?twitch\.tv\//i, "")
+      .replace(/^[@#]/, "")
+      .split(/[/?#\s]/)[0]
+      .toLowerCase()
+      .replace(/[^a-z0-9_]/g, "");
+  }
+
+  function updateTwitchStatusUI() {
+    if (!el.twitchStatus) return;
+    const isDe = state.lang === "de";
+    el.twitchStatus.classList.remove("connected", "error");
+    el.openTwitchBtn.classList.toggle("twitch-live", twitchState.connected);
+    el.twitchDisconnectBtn.classList.toggle("hidden", !twitchState.connected && !twitchState.connecting);
+    if (twitchState.connected) {
+      el.twitchStatus.textContent = isDe ? `Status: Verbunden mit #${twitchState.channel}` : `Status: Connected to #${twitchState.channel}`;
+      el.twitchStatus.classList.add("connected");
+      el.openTwitchBtn.textContent = `Twitch: #${twitchState.channel}`;
+      el.twitchPollTitle.textContent = isDe ? `Chat-Abstimmung (#${twitchState.channel})` : `Chat Vote (#${twitchState.channel})`;
+    } else if (twitchState.connecting) {
+      el.twitchStatus.textContent = isDe ? `Status: Verbinde mit #${twitchState.channel}...` : `Status: Connecting to #${twitchState.channel}...`;
+      el.openTwitchBtn.textContent = "Twitch";
+    } else if (twitchState.error) {
+      el.twitchStatus.textContent = isDe ? `Fehler: ${twitchState.error}` : `Error: ${twitchState.error}`;
+      el.twitchStatus.classList.add("error");
+      el.openTwitchBtn.textContent = "Twitch";
+    } else {
+      el.twitchStatus.textContent = isDe ? "Status: Getrennt" : "Status: Disconnected";
+      el.openTwitchBtn.textContent = "Twitch";
+    }
+    if (el.twitchPoll) {
+      el.twitchPoll.classList.toggle("hidden", !twitchState.connected || !state.currentQuestion);
+    }
+  }
+
+  function resetTwitchVotes() {
+    twitchState.votesByUser.clear();
+    renderTwitchPoll();
+  }
+
+  function renderTwitchPoll() {
+    if (!el.twitchPoll || !el.twitchPollBars) return;
+    if (!twitchState.connected || !state.currentQuestion || !Array.isArray(state.currentQuestion.options)) {
+      el.twitchPoll.classList.add("hidden");
+      return;
+    }
+    const optCount = state.currentQuestion.options.length;
+    const counts = new Array(optCount).fill(0);
+    for (const idx of twitchState.votesByUser.values()) {
+      if (idx >= 0 && idx < optCount) counts[idx]++;
+    }
+    const total = counts.reduce((a, b) => a + b, 0);
+    const isDe = state.lang === "de";
+    el.twitchPollTotal.textContent = `${total} ${total === 1 ? (isDe ? "Stimme" : "vote") : (isDe ? "Stimmen" : "votes")}`;
+    el.twitchPollBars.innerHTML = "";
+    for (let i = 0; i < optCount; i++) {
+      const pct = total > 0 ? Math.round((counts[i] / total) * 100) : 0;
+      const row = document.createElement("div");
+      row.className = "twitch-vote-row";
+      const lbl = document.createElement("span");
+      lbl.textContent = `${i + 1}`;
+      const track = document.createElement("div");
+      track.className = "twitch-vote-track";
+      const fill = document.createElement("div");
+      fill.className = "twitch-vote-fill";
+      fill.style.width = `${pct}%`;
+      track.appendChild(fill);
+      const num = document.createElement("span");
+      num.className = "twitch-vote-num";
+      num.textContent = `${pct}% (${counts[i]})`;
+      row.append(lbl, track, num);
+      el.twitchPollBars.appendChild(row);
+    }
+    el.twitchPoll.classList.remove("hidden");
+  }
+
+  function handleTwitchMessageLine(line) {
+    if (line.startsWith("PING")) {
+      try { twitchState.ws?.send("PONG :tmi.twitch.tv"); } catch (_) {}
+      return;
+    }
+    if (line.includes("JOIN #" + twitchState.channel)) {
+      twitchState.connecting = false;
+      twitchState.connected = true;
+      twitchState.error = "";
+      updateTwitchStatusUI();
+      renderTwitchPoll();
+      return;
+    }
+    const m = line.match(/:([a-zA-Z0-9_]+)![^ ]+ PRIVMSG #[^ ]+ :(.+)/);
+    if (!m || !state.currentQuestion || state.questionAnswered) return;
+    const user = m[1].toLowerCase();
+    const msg = m[2].trim().toLowerCase();
+    const q = state.currentQuestion;
+    const maxOpt = q.options.length;
+    let choice = -1;
+    const numMatch = msg.match(/^!?([1-4])\b/);
+    if (numMatch) {
+      const idx = parseInt(numMatch[1], 10) - 1;
+      if (idx >= 0 && idx < maxOpt) choice = idx;
+    } else if (q.type === "tf") {
+      if (/^!?(?:ja|yes|wahr|true|richtig|stimmt)\b/.test(msg)) choice = 0;
+      else if (/^!?(?:nein|no|falsch|false)\b/.test(msg)) choice = 1;
+    }
+    if (choice >= 0) {
+      twitchState.votesByUser.set(user, choice);
+      renderTwitchPoll();
+    }
+  }
+
+  function disconnectTwitch() {
+    if (twitchState.ws) {
+      try { twitchState.ws.close(); } catch (_) {}
+      twitchState.ws = null;
+    }
+    twitchState.connected = false;
+    twitchState.connecting = false;
+    twitchState.error = "";
+    twitchState.votesByUser.clear();
+    updateTwitchStatusUI();
+    renderTwitchPoll();
+  }
+
+  function connectTwitch(rawChannel) {
+    const channel = normalizeTwitchChannel(rawChannel);
+    if (!channel) {
+      twitchState.error = state.lang === "de" ? "Bitte einen gültigen Kanalnamen eingeben." : "Please enter a valid channel name.";
+      updateTwitchStatusUI();
+      return;
+    }
+    disconnectTwitch();
+    if (typeof WebSocket === "undefined") {
+      twitchState.error = state.lang === "de" ? "WebSocket wird in diesem Browser nicht unterstützt." : "WebSocket is not supported in this browser.";
+      updateTwitchStatusUI();
+      return;
+    }
+    twitchState.channel = channel;
+    twitchState.connecting = true;
+    twitchState.error = "";
+    updateTwitchStatusUI();
+    try {
+      const ws = new WebSocket("wss://irc-ws.chat.twitch.tv:443");
+      twitchState.ws = ws;
+      ws.onopen = () => {
+        const nick = `justinfan${Math.floor(10000 + Math.random() * 89999)}`;
+        ws.send("CAP REQ :twitch.tv/commands");
+        ws.send("PASS SCHMOOPIIE");
+        ws.send(`NICK ${nick}`);
+        ws.send(`JOIN #${channel}`);
+      };
+      ws.onmessage = (evt) => {
+        const lines = String(evt.data || "").split(/\r?\n/);
+        for (const line of lines) if (line) handleTwitchMessageLine(line);
+      };
+      ws.onerror = () => {
+        twitchState.connecting = false;
+        twitchState.connected = false;
+        twitchState.error = state.lang === "de" ? "Verbindung zu Twitch fehlgeschlagen." : "Failed to connect to Twitch.";
+        updateTwitchStatusUI();
+      };
+      ws.onclose = () => {
+        if (twitchState.ws === ws) {
+          twitchState.ws = null;
+          twitchState.connecting = false;
+          twitchState.connected = false;
+          updateTwitchStatusUI();
+          renderTwitchPoll();
+        }
+      };
+    } catch (err) {
+      twitchState.connecting = false;
+      twitchState.connected = false;
+      twitchState.error = err.message || "WebSocket error";
+      updateTwitchStatusUI();
+    }
+  }
+
+  if (el.openTwitchBtn) {
+    el.openTwitchBtn.onclick = () => {
+      updateTwitchStatusUI();
+      el.twitchModal.classList.remove("hidden");
+      el.twitchChannelInput.focus();
+    };
+    el.closeTwitchBtn.onclick = () => el.twitchModal.classList.add("hidden");
+    el.twitchModal.onclick = (e) => { if (e.target === el.twitchModal) el.twitchModal.classList.add("hidden"); };
+    el.twitchForm.onsubmit = (e) => {
+      e.preventDefault();
+      connectTwitch(el.twitchChannelInput.value);
+    };
+    el.twitchDisconnectBtn.onclick = disconnectTwitch;
+  }
 
   // Modals
   el.openHsBtn.onclick = () => { renderHsModal(); el.hsModal.classList.remove("hidden"); };
