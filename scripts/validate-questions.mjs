@@ -267,6 +267,19 @@ function validateQuestion(q, violations) {
   } else if (q.type === 'fact') {
     const leak = checkSelfLeak(q.answer, q.articleTitle);
     if (leak) violations.push({ rule: 'SELF_LEAK', ctx, detail: `answer leaks ${leak}: "${q.answer.slice(0, 90)}"` });
+    // Also ensure NO wrong option leaks the target article title!
+    if (Array.isArray(q.options)) {
+      q.options.forEach((opt, i) => {
+        if (opt === q.answer) return;
+        const oLeak = checkSelfLeak(opt, q.articleTitle);
+        if (oLeak) violations.push({ rule: 'FACT_DISTRACTOR_LEAK', ctx, detail: `option[${i}] leaks ${oLeak}: "${opt.slice(0, 90)}"` });
+      });
+    }
+  }
+
+  // Rule 8: Vague "Wer bin ich?" starters ("Der Begriff...", "Er...", "Das Wort...")
+  if (q.type === 'who' && /^(?:der\s+begriff|das\s+wort|dieser\s+begriff|die\s+bezeichnung|er|sie|es)\b/i.test((q.quote || '').trim())) {
+    violations.push({ rule: 'VAGUE_WHO', ctx, detail: `quote: "${q.quote.slice(0, 80)}"` });
   }
 
   // Rule 5: Duplicate options
@@ -328,6 +341,27 @@ async function main() {
   );
   if (adjCloze && adjCloze.answer === 'Digitalen') {
     console.error('FAIL: [CLOZE_POS_MISMATCH] Attributive adjective "Digitalen" before noun "Medizin" was picked as cloze blank!');
+    process.exit(1);
+  }
+  const vagueWho = sb.buildWhoQuestion('Der Begriff beschreibt ein modernes Verfahren der Informatik und Robotik.', 'Robotik', ['KI', 'Code', 'Java'], 'medium', fakeT);
+  if (vagueWho !== null) {
+    console.error('FAIL: [VAGUE_WHO] Accepted vague "Der Begriff..." sentence for Who Am I!');
+    process.exit(1);
+  }
+  const datCheck = sb.buildClozeQuestion(
+    'Die Entwicklung in heutigem Tempo prägt unsere Wirtschaft nachhaltig.',
+    'Wirtschaft',
+    ['Zukunft', 'Herkunft', 'Ankunft', 'Auskunft'],
+    'medium',
+    fakeT
+  );
+  if (datCheck && datCheck.options.some(o => o === 'Zukunft')) {
+    console.error('FAIL: [GENUS_MISMATCH] Feminine "Zukunft" offered after masc/neut dative "heutigem"!', datCheck.options);
+    process.exit(1);
+  }
+  const synEngl = sb.maskWithBlank('Das System (engl. für intelligent agent) analysiert Daten.', 'System');
+  if (/\(engl\.\s*für/i.test(synEngl)) {
+    console.error('FAIL: [SYNONYM_LEAK] (engl. für ...) left after ___:', synEngl);
     process.exit(1);
   }
 

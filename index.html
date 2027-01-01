@@ -1914,6 +1914,7 @@
     relics: [],
     visited: new Set(),
     askedFingerprints: new Set(),
+    usedSentences: new Set(),
     linkQueue: [],
     questionQueue: [],
     currentQuestion: null,
@@ -2935,7 +2936,7 @@
     return cb.some(tok => ca.has(tok));
   }
 
-  const META_PAREN_RE = /\b(?:synonym(?:e|s)?|syn\.|auch\s+(?:als|bekannt|genannt|kurz)?|beziehungsweise|bzw\.|kurz\s+für|abkürzung|abk\.|früher|ehemals|vormals|eigentlich|genannt|aussprache|lautschrift|ipa|betonung|wörtlich|übersetzt|umgangssprachlich|fachsprachlich|altgriechisch|griechisch|altlat\.|lateinisch|lat\.|englisch|engl\.|französisch|frz\.|spanisch|italienisch|portugiesisch|arabisch|japanisch|chinesisch|russisch|niederländisch|dänisch|schwedisch|polnisch|türkisch|sanskrit|hebräisch|also\s+known\s+as|a\.?\s*k\.?\s*a\.?|formerly|previously|pronounced|pronunciation|literally|lit\.|short\s+for|abbreviated|abbr\.|latin|greek|french|german|spanish|italian|arabic|japanese|chinese|russian|hebrew)\b|[ˈˌːʃʒθðŋʁɛɔə]/i;
+  const META_PAREN_RE = /\b(?:synonym(?:e|s)?|auch\s+(?:als|bekannt|genannt|kurz)?|beziehungsweise|kurz\s+für|abkürzung|früher|ehemals|vormals|eigentlich|genannt|aussprache|lautschrift|ipa|betonung|wörtlich|übersetzt|umgangssprachlich|fachsprachlich|altgriechisch|griechisch|lateinisch|englisch|französisch|spanisch|italienisch|portugiesisch|arabisch|japanisch|chinesisch|russisch|niederländisch|dänisch|schwedisch|polnisch|türkisch|sanskrit|hebräisch|also\s+known\s+as|formerly|previously|pronounced|pronunciation|literally|short\s+for|abbreviated|latin|greek|french|german|spanish|italian|arabic|japanese|chinese|russian|hebrew)\b|\b(?:syn|abk|altlat|altgr|griech|lat|engl|dt|frz|bzw|lit|abbr)\.|a\.?\s*k\.?\s*a\.|[ˈˌːʃʒθðŋʁɛɔə]/i;
 
   function hasBalancedMetaParen(content) {
     if (!content) return false;
@@ -3192,6 +3193,37 @@
     return { related, keywords: [...new Set(keywords)] };
   }
 
+  const VAGUE_WHO_STARTER_RE = /^(?:der\s+begriff|das\s+wort|dieser\s+begriff|die\s+bezeichnung|er|sie|es|dies|diese|dieser|dieses|dabei|dort|hier|heute|man|the\s+term|it|he|she|they|this|these)\b/i;
+
+  const FEM_NOUNS_EXACT = new Set([
+    "zukunft", "herkunft", "ankunft", "auskunft", "zeit", "welt", "erde", "stadt", "frau",
+    "nacht", "kraft", "macht", "hand", "sicht", "form", "art", "zahl", "stelle", "rolle",
+    "frage", "seite", "gruppe", "klasse", "sache", "sprache", "weise", "kultur", "natur",
+    "technik", "physik", "chemie", "medizin", "musik", "kunst", "politik", "geschichte",
+    "energie", "materie", "theorie", "praxis", "regel", "struktur", "funktion", "quelle"
+  ]);
+
+  function isFeminineNoun(word) {
+    if (state.lang !== "de") return false;
+    const low = (word || "").toLowerCase();
+    if (FEM_NOUNS_EXACT.has(low)) return true;
+    return /(?:ung|heit|keit|schaft|ion|tät|ie|ik|kunft|enz|anz|ur)$/.test(low);
+  }
+
+  function isMascNeutDativeBefore(sentence, word) {
+    if (state.lang !== "de" || !sentence || !word) return false;
+    const re = new RegExp(`(?<![a-zA-ZäöüßÄÖÜ0-9])([a-zA-Zäöüß]+)\\s+${escapeRegExp(word)}(?![a-zA-ZäöüßÄÖÜ0-9])`);
+    const m = sentence.match(re);
+    if (!m) return false;
+    const prev = m[1].toLowerCase();
+    return /^(?:dem|einem|diesem|jenem|jedem|welchem|seinem|ihrem|unserem|im|am|vom|zum|beim)$/.test(prev) ||
+      (prev.length >= 5 && prev.endsWith("em"));
+  }
+
+  function normSentKey(sentence) {
+    return (sentence || "").toLowerCase().replace(/[^a-zäöüß0-9]+/g, " ").trim().slice(0, 90);
+  }
+
   function isAttributiveAdjBeforeNoun(sentence, word) {
     if (state.lang !== "de" || !word || !sentence) return false;
     // Matches adjectives/participles ending in -en/-er/-es/-e/-em sitting directly before a capitalized German noun (e.g. "Digitalen Medizin")
@@ -3238,10 +3270,12 @@
     for (const cand of shuffle(localTerms)) {
       const isCap = /^[A-ZÄÖÜ]/.test(cand);
       const ansCat = getWordCategory(cand);
+      const needsNonFem = isMascNeutDativeBefore(cleanedBase, cand);
       const basePool = poolKeywords.filter(w =>
         /^[A-ZÄÖÜ]/.test(w) === isCap &&
         !isCountryOrLangOrAdj(w) &&
         !isLikelyAdjective(w) &&
+        (!needsNonFem || !isFeminineNoun(w)) &&
         !articleTitle.toLowerCase().includes(w.toLowerCase()) &&
         !sharesStem(w, cand) &&
         Math.abs(w.length - cand.length) <= 8
@@ -3284,7 +3318,9 @@
   }
 
   function buildWhoQuestion(rawSentence, articleTitle, relatedTitles, qDiff, t) {
+    if (VAGUE_WHO_STARTER_RE.test((rawSentence || "").trim())) return null;
     const clue = maskWhoClue(rawSentence, articleTitle);
+    if (clue.length < 45 || VAGUE_WHO_STARTER_RE.test(clue.trim())) return null;
     if (countPlaceholders(clue, "???") > 2) return null;
     const pickedLinks = [];
     for (const rt of shuffle(relatedTitles)) {
@@ -3387,7 +3423,7 @@
         const m = maskWithBlank(item.raw, item.title);
         return { text: m, hasTag: m.includes("___"), blanks: countPlaceholders(m, "___") };
       })
-      .filter(c => c.blanks <= 2);
+      .filter(c => c.blanks <= 2 && !hasSignificantTitleLeak(c.text, articleTitle));
     candidates.sort((a, b) => (b.hasTag === hasTag ? 1 : 0) - (a.hasTag === hasTag ? 1 : 0));
     const wrongs = [];
     for (const c of candidates) {
@@ -3443,6 +3479,7 @@
     const desiredOrder = shuffle(["cloze", "who", "tf", "fact", "cloze"]);
     const built = [];
     const builtFps = new Set();
+    const builtSents = new Set();
 
     const buildByType = (type, sent) => {
       if (type === "cloze") return buildClozeQuestion(sent, article.title, articleKeywords, qDiff, t);
@@ -3455,6 +3492,9 @@
       const scanOrder = opts.fullArticle ? shuffle(rawSents.slice()) : rawSents;
       for (let i = 0; i < scanOrder.length && built.length < maxQ; i++) {
         const sent = scanOrder[i];
+        const sKey = normSentKey(sent);
+        if (builtSents.has(sKey)) continue;
+        if (!ignoreAsked && state.usedSentences.has(sKey)) continue;
         const preferred = desiredOrder[i % desiredOrder.length];
         const candidates = [preferred, ...typePool.filter(tp => tp !== preferred)];
         for (const tp of candidates) {
@@ -3462,8 +3502,10 @@
           if (!q || builtFps.has(q.fingerprint)) continue;
           if (!ignoreAsked && state.askedFingerprints.has(q.fingerprint)) continue;
           q.thumb = article.thumb;
+          q.sentKey = sKey;
           built.push(q);
           builtFps.add(q.fingerprint);
+          builtSents.add(sKey);
           break;
         }
       }
@@ -3491,6 +3533,7 @@
     }
     for (const q of res.questions) {
       state.askedFingerprints.add(q.fingerprint);
+      if (q.sentKey) state.usedSentences.add(q.sentKey);
       state.questionQueue.push(q);
     }
     return res.article;
@@ -4348,6 +4391,7 @@
     state.bossMod = null;
     state.visited.clear();
     state.askedFingerprints.clear();
+    state.usedSentences.clear();
     state.linkQueue = [];
     state.questionQueue = [];
     state.currentTopic = title;
