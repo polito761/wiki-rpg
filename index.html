@@ -4297,12 +4297,14 @@
     };
 
     el.recapAgainBtn.onclick = () => {
+      stopTwitchRestartTimer();
       el.recapModal.classList.add("hidden");
       clearSave();
       showLobby();
     };
 
     el.recapModal.classList.remove("hidden");
+    if (twitchState.connected) startTwitchRestartTimer();
   }
 
   // --- Core Gameplay Loop ---
@@ -4721,6 +4723,7 @@
       stopTwitchCooldownTimer();
       stopTwitchNextTimer();
       stopTwitchRelicTimer();
+      stopTwitchRestartTimer();
       clearRetryError();
       state.active = false;
       state.pendingRelicChoice = false;
@@ -4834,8 +4837,51 @@
     relicTimer: null,
     relicRemaining: 0,
     relicVotesByUser: new Map(),
+    restartTimer: null,
+    restartRemaining: 0,
     topicStarting: false
   };
+
+  function stopTwitchRestartTimer() {
+    if (twitchState.restartTimer) {
+      clearInterval(twitchState.restartTimer);
+      twitchState.restartTimer = null;
+    }
+    twitchState.restartRemaining = 0;
+    if (el.recapAgainBtn) el.recapAgainBtn.textContent = I18N[state.lang].recapAgain;
+  }
+
+  function startTwitchRestartTimer() {
+    stopTwitchRestartTimer();
+    if (!twitchState.connected) return;
+    if (el.twitchAutoToggle && !el.twitchAutoToggle.checked) return;
+    twitchState.restartRemaining = 10;
+    const baseTxt = I18N[state.lang].recapAgain;
+    el.recapAgainBtn.textContent = `${baseTxt} (${twitchState.restartRemaining}s)`;
+    twitchState.restartTimer = setInterval(async () => {
+      if (!twitchState.connected || el.recapModal.classList.contains("hidden") || (el.twitchAutoToggle && !el.twitchAutoToggle.checked)) {
+        stopTwitchRestartTimer();
+        return;
+      }
+      twitchState.restartRemaining -= 1;
+      if (twitchState.restartRemaining <= 0) {
+        stopTwitchRestartTimer();
+        el.recapModal.classList.add("hidden");
+        setDifficulty("medium");
+        let nextTopic = "";
+        try { nextTopic = await fetchRandomQualityTopic(); } catch (_) {}
+        if (!nextTopic) {
+          const qt = shuffle(I18N[state.lang].quickTopics.slice())[0];
+          nextTopic = qt ? qt.query : (state.lang === "de" ? "Sonnensystem" : "Solar System");
+        }
+        el.input.value = nextTopic;
+        showLog(state.lang === "de" ? `Twitch-Auto-Run startet: ${nextTopic} (Mittel)` : `Twitch auto-run starting: ${nextTopic} (Medium)`);
+        await startRunWithTopic(nextTopic);
+        return;
+      }
+      el.recapAgainBtn.textContent = `${baseTxt} (${twitchState.restartRemaining}s)`;
+    }, 1000);
+  }
 
   function stopTwitchRelicTimer() {
     if (twitchState.relicTimer) {
@@ -5107,8 +5153,8 @@
     const rawMsg = m[2].trim();
     const msg = rawMsg.toLowerCase();
 
-    // Lobby mode: allow Twitch chat to pick the next topic (!thema <Begriff>, !topic <term>, or !1-!6) always on Medium
-    if (!state.active && !twitchState.topicStarting) {
+    // Lobby / Game Over mode: allow Twitch chat to pick the next topic (!thema <Begriff>, !topic <term>, or !1-!6) always on Medium
+    if ((!state.active || state.playerHp <= 0 || !el.recapModal.classList.contains("hidden")) && !twitchState.topicStarting) {
       let pickedTopic = "";
       const cmdMatch = rawMsg.match(/^!(?:thema|topic)\s+(.{2,60})$/i);
       if (cmdMatch) {
@@ -5122,9 +5168,11 @@
       }
       if (pickedTopic) {
         twitchState.topicStarting = true;
+        stopTwitchRestartTimer();
         setDifficulty("medium");
         el.input.value = pickedTopic;
         el.twitchModal.classList.add("hidden");
+        el.recapModal.classList.add("hidden");
         showLog(state.lang === "de" ? `Twitch-Chat (${user}) wählt: ${pickedTopic} (Mittel)` : `Twitch chat (${user}) picked: ${pickedTopic} (Medium)`);
         Promise.resolve(startRunWithTopic(pickedTopic)).finally(() => {
           setTimeout(() => { twitchState.topicStarting = false; }, 3000);
@@ -5166,6 +5214,7 @@
     stopTwitchCooldownTimer();
     stopTwitchNextTimer();
     stopTwitchRelicTimer();
+    stopTwitchRestartTimer();
     if (twitchState.ws) {
       try { twitchState.ws.close(); } catch (_) {}
       twitchState.ws = null;
