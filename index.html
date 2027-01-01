@@ -4576,6 +4576,7 @@
     el.nextBtn.classList.remove("hidden");
     el.logWrap.classList.add("has-next");
     el.logWrap.classList.remove("hidden");
+    if (twitchState.connected) startTwitchNextTimer();
   }
 
   async function startRunWithTopic(title) {
@@ -4716,6 +4717,7 @@
       stopSpeedTimer();
       stopTwitchAutoTimer();
       stopTwitchCooldownTimer();
+      stopTwitchNextTimer();
       clearRetryError();
       state.active = false;
       state.pendingRelicChoice = false;
@@ -4824,8 +4826,44 @@
     autoRemaining: 0,
     cooldownTimer: null,
     cooldownRemaining: 0,
+    nextTimer: null,
+    nextRemaining: 0,
     topicStarting: false
   };
+
+  function stopTwitchNextTimer() {
+    if (twitchState.nextTimer) {
+      clearInterval(twitchState.nextTimer);
+      twitchState.nextTimer = null;
+    }
+    twitchState.nextRemaining = 0;
+    if (el.nextBtn && !el.nextBtn.classList.contains("hidden")) {
+      el.nextBtn.textContent = I18N[state.lang].next;
+    }
+  }
+
+  function startTwitchNextTimer() {
+    stopTwitchNextTimer();
+    if (!twitchState.connected || !state.active || !state.questionAnswered) return;
+    if (state.bossHp <= 0 || state.playerHp <= 0 || state.pendingRelicChoice) return;
+    if (el.twitchAutoToggle && !el.twitchAutoToggle.checked) return;
+    if (el.nextBtn.classList.contains("hidden")) return;
+    twitchState.nextRemaining = 3;
+    el.nextBtn.textContent = `${I18N[state.lang].next} (${twitchState.nextRemaining}s)`;
+    twitchState.nextTimer = setInterval(() => {
+      if (!twitchState.connected || !state.active || !state.questionAnswered || el.nextBtn.classList.contains("hidden") || (el.twitchAutoToggle && !el.twitchAutoToggle.checked)) {
+        stopTwitchNextTimer();
+        return;
+      }
+      twitchState.nextRemaining -= 1;
+      if (twitchState.nextRemaining <= 0) {
+        stopTwitchNextTimer();
+        nextQuestion();
+        return;
+      }
+      el.nextBtn.textContent = `${I18N[state.lang].next} (${twitchState.nextRemaining}s)`;
+    }, 1000);
+  }
 
   function stopTwitchCooldownTimer() {
     if (twitchState.cooldownTimer) {
@@ -4937,6 +4975,7 @@
   function resetTwitchVotes() {
     stopTwitchAutoTimer();
     stopTwitchCooldownTimer();
+    stopTwitchNextTimer();
     twitchState.votesByUser.clear();
     if (twitchState.connected && state.currentQuestion && !state.questionAnswered) {
       startTwitchCooldownTimer();
@@ -5058,6 +5097,7 @@
   function disconnectTwitch() {
     stopTwitchAutoTimer();
     stopTwitchCooldownTimer();
+    stopTwitchNextTimer();
     if (twitchState.ws) {
       try { twitchState.ws.close(); } catch (_) {}
       twitchState.ws = null;
@@ -5140,8 +5180,14 @@
     el.twitchDisconnectBtn.onclick = disconnectTwitch;
     if (el.twitchAutoToggle) {
       el.twitchAutoToggle.onchange = () => {
-        if (!el.twitchAutoToggle.checked) stopTwitchAutoTimer();
-        else if (twitchState.votesByUser.size > 0) startTwitchAutoTimer();
+        if (!el.twitchAutoToggle.checked) {
+          stopTwitchAutoTimer();
+          stopTwitchNextTimer();
+        } else if (twitchState.votesByUser.size > 0 && !state.questionAnswered) {
+          startTwitchAutoTimer();
+        } else if (state.questionAnswered && state.bossHp > 0 && state.playerHp > 0) {
+          startTwitchNextTimer();
+        }
         renderTwitchPoll();
       };
     }
