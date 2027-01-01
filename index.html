@@ -1217,7 +1217,7 @@
     <header>
       <div class="brand-group">
         <div class="brand-title">
-          <h1>⚔️ WikiQuest</h1>
+          <h1>WikiQuest</h1>
           <span class="app-subtitle" id="appSubtitle">Das endlose Wikipedia Roguelite-RPG</span>
         </div>
         <div class="lang-toggle" role="group" aria-label="Language">
@@ -1227,12 +1227,12 @@
       </div>
       <div class="stats">
         <span class="stat-pill"><span id="lblScore">Punkte</span>: <b id="score">0</b></span>
-        <span class="stat-pill" id="comboPill">🔥 <b id="combo">0x</b></span>
+        <span class="stat-pill" id="comboPill">Combo <b id="combo">0x</b></span>
         <span class="stat-pill"><span id="lblPlayerLvl">Held</span> <b id="playerLevel">1</b></span>
         <span class="stat-pill"><span id="lblLevel">Boss</span> <b id="level">1</b></span>
-        <button type="button" class="icon-btn" id="openAchBtn">🏆 0/12</button>
-        <button type="button" class="icon-btn" id="openHsBtn">🏅 Top 5</button>
-        <button type="button" class="icon-btn active" id="soundToggleBtn" title="Sound" aria-label="Sound">🔊</button>
+        <button type="button" class="icon-btn" id="openAchBtn">Erfolge 0/12</button>
+        <button type="button" class="icon-btn" id="openHsBtn">Top 5</button>
+        <button type="button" class="icon-btn active" id="soundToggleBtn" title="Sound" aria-label="Sound"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
       </div>
     </header>
 
@@ -1240,7 +1240,7 @@
     <main class="lobby" id="lobby">
       <div class="resume-banner hidden" id="resumeBanner">
         <span id="resumeText">Gespeicherter Run vorhanden</span>
-        <button type="button" id="resumeBtn">▶️ Weiterspielen</button>
+        <button type="button" id="resumeBtn">Weiterspielen</button>
       </div>
 
       <section class="panel">
@@ -1269,8 +1269,8 @@
             <div class="suggest-list hidden" id="suggestList" role="listbox"></div>
           </div>
           <button type="submit" id="startBtn">Starten</button>
-          <button type="button" class="btn-secondary" id="randomBtn">🎲 Zufall</button>
-          <button type="button" class="btn-amber" id="dailyBtn">📅 Tages-Challenge</button>
+          <button type="button" class="btn-secondary" id="randomBtn">Zufall</button>
+          <button type="button" class="btn-amber" id="dailyBtn">Tages-Challenge</button>
         </form>
         <div class="daily-meta" id="dailyMeta"></div>
 
@@ -1306,7 +1306,7 @@
       <div class="arena" id="arena">
         <div class="fighter" id="playerCard">
           <div class="fighter-top">
-            <div class="avatar-circle" id="playerAvatar">🧙</div>
+            <div class="avatar-circle" id="playerAvatar">G</div>
             <div class="fighter-meta">
               <div class="fighter-header">
                 <span class="fighter-name" id="lblPlayer">Gelehrter · Lvl 1</span>
@@ -1324,7 +1324,7 @@
 
         <div class="fighter" id="bossCard">
           <div class="fighter-top">
-            <div class="avatar-circle" id="bossAvatarWrap">🐉</div>
+            <div class="avatar-circle" id="bossAvatarWrap">B</div>
             <div class="fighter-meta">
               <div class="fighter-header">
                 <div class="boss-name-wrap">
@@ -1344,15 +1344,15 @@
 
       <div class="skill-bar" id="skillBar">
         <button type="button" class="skill-btn" id="skillScanBtn">
-          <span class="sk-name">🔍 Späher</span>
+          <span class="sk-name">Späher</span>
           <span class="sk-cost">1 MP</span>
         </button>
         <button type="button" class="skill-btn" id="skillOverdriveBtn">
-          <span class="sk-name">⚡ Overdrive</span>
+          <span class="sk-name">Overdrive</span>
           <span class="sk-cost">2 MP</span>
         </button>
         <button type="button" class="skill-btn" id="skillShieldBtn">
-          <span class="sk-name">🛡️ Aegis-Schild</span>
+          <span class="sk-name">Aegis-Schild</span>
           <span class="sk-cost">2 MP</span>
         </button>
       </div>
@@ -1361,7 +1361,7 @@
 
       <div class="question-card" id="questionCard">
         <div class="q-header">
-          <span class="q-type-badge" id="qTypeBadge">📜 Fakten-Check</span>
+          <span class="q-type-badge" id="qTypeBadge">Fakten-Check</span>
           <div class="topic-tag">
             <span id="articleTitle">Wikipedia</span>
             · <a id="sourceLink" href="#" target="_blank" rel="noopener noreferrer">Originalartikel lesen ↗</a>
@@ -1369,7 +1369,7 @@
         </div>
 
         <div class="speed-wrap" id="speedWrap">
-          <span id="speedLabel">⚡ Tempo-Bonus</span>
+          <span id="speedLabel">Tempo-Bonus</span>
           <div class="speed-track"><div class="speed-fill" id="speedBarFill"></div></div>
         </div>
 
@@ -1403,7 +1403,7 @@
   <div class="modal-backdrop hidden" id="shopModal" role="dialog" aria-modal="true">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <h2 id="lblShopTitle">🛒 Ausrüstung &amp; Tränke</h2>
+        <h2 id="lblShopTitle">Ausrüstung &amp; Tränke</h2>
         <span class="badge" id="shopScoreText" style="color:var(--gold);">0 Pkt</span>
       </div>
       <div style="font-size:0.82rem;color:var(--muted);" id="lblAtk">ATK: 24 · Crit: 12%</div>
@@ -1413,15 +1413,15 @@
           <small>250 <span class="lblPts">Pkt</span></small>
         </button>
         <button type="button" class="shop-btn" id="buyFocusBtn">
-          <span id="lblBuyFocus">🔮 Fokus-Elixier (+2 MP)</span>
+          <span id="lblBuyFocus">Fokus-Elixier (+2 MP)</span>
           <small>200 <span class="lblPts">Pkt</span></small>
         </button>
         <button type="button" class="shop-btn" id="buyAtkBtn">
-          <span id="lblBuyAtk">⚔️ Runenklinge (+10 ATK)</span>
+          <span id="lblBuyAtk">Runenklinge (+10 ATK)</span>
           <small>450 <span class="lblPts">Pkt</span></small>
         </button>
         <button type="button" class="shop-btn" id="buyMaxHpBtn">
-          <span id="lblBuyMaxHp">🛡️ Plattenrüstung (+30 Max-HP)</span>
+          <span id="lblBuyMaxHp">Plattenrüstung (+30 Max-HP)</span>
           <small>550 <span class="lblPts">Pkt</span></small>
         </button>
       </div>
@@ -1442,7 +1442,7 @@
   <div class="modal-backdrop hidden" id="recapModal" role="dialog" aria-modal="true">
     <div class="modal">
       <div class="recap-head">
-        <h2 id="recapTitle">📜 Run-Auswertung</h2>
+        <h2 id="recapTitle">Run-Auswertung</h2>
         <span class="recap-rank rank-C" id="recapRank">RANG C</span>
       </div>
       <div class="recap-grid" id="recapGrid"></div>
@@ -1450,8 +1450,8 @@
       <div id="recapMissedWrap"></div>
       <div id="recapPathWrap"></div>
       <div class="recap-actions">
-        <button type="button" class="btn-secondary" id="recapCopyBtn">📋 Ergebnis kopieren</button>
-        <button type="button" id="recapAgainBtn">🔄 Neues Abenteuer</button>
+        <button type="button" class="btn-secondary" id="recapCopyBtn">Ergebnis kopieren</button>
+        <button type="button" id="recapAgainBtn">Neues Abenteuer</button>
       </div>
       <button type="button" class="link-btn" id="closeRecapBtn">Schließen</button>
     </div>
@@ -1460,7 +1460,7 @@
   <!-- HIGHSCORES MODAL -->
   <div class="modal-backdrop hidden" id="hsModal" role="dialog" aria-modal="true">
     <div class="modal">
-      <h2 id="hsTitle">🏅 Lokale Highscores (Top 5)</h2>
+      <h2 id="hsTitle">Lokale Highscores (Top 5)</h2>
       <div class="ach-list" id="hsList"></div>
       <button type="button" id="closeHsBtn">Schließen</button>
     </div>
@@ -1469,7 +1469,7 @@
   <!-- ACHIEVEMENTS MODAL -->
   <div class="modal-backdrop hidden" id="achModal" role="dialog" aria-modal="true">
     <div class="modal">
-      <h2 id="achTitle">🏆 Erfolge (Achievements)</h2>
+      <h2 id="achTitle">Erfolge</h2>
       <div class="ach-list" id="achList"></div>
       <button type="button" id="closeAchBtn">Schließen</button>
     </div>
@@ -1850,9 +1850,9 @@
   };
 
   const CLASS_STATS = {
-    scholar:  { maxHp: 95,  baseDamage: 24, critChance: 0.12, startFocus: 1, scoreMult: 1.2, startShield: false, icon: "🧙" },
-    blade:    { maxHp: 100, baseDamage: 30, critChance: 0.25, startFocus: 0, scoreMult: 1.0, startShield: false, icon: "⚔️" },
-    guardian: { maxHp: 130, baseDamage: 22, critChance: 0.10, startFocus: 0, scoreMult: 1.0, startShield: true,  icon: "🛡️" }
+    scholar:  { maxHp: 95,  baseDamage: 24, critChance: 0.12, startFocus: 1, scoreMult: 1.2, startShield: false, icon: "G" },
+    blade:    { maxHp: 100, baseDamage: 30, critChance: 0.25, startFocus: 0, scoreMult: 1.0, startShield: false, icon: "K" },
+    guardian: { maxHp: 130, baseDamage: 22, critChance: 0.10, startFocus: 0, scoreMult: 1.0, startShield: true,  icon: "W" }
   };
 
   const STOP_WORDS = new Set([
@@ -2115,18 +2115,18 @@
   const SOUND_KEY = "wikiquest_sound_v1";
 
   const ACHIEVEMENTS = [
-    { id: "first_hit", icon: "🎯", de: ["Erster Treffer", "Beantworte deine erste Frage richtig."], en: ["First Blood", "Answer your first question correctly."], check: s => s.correctTotal >= 1 },
-    { id: "streak_5", icon: "🔥", de: ["Heißgelaufen", "Erreiche eine 5er-Combo."], en: ["Heating Up", "Reach a 5x combo."], check: s => s.maxCombo >= 5 },
+    { id: "first_hit", icon: "01", de: ["Erster Treffer", "Beantworte deine erste Frage richtig."], en: ["First Blood", "Answer your first question correctly."], check: s => s.correctTotal >= 1 },
+    { id: "streak_5", icon: "02", de: ["Heißgelaufen", "Erreiche eine 5er-Combo."], en: ["Heating Up", "Reach a 5x combo."], check: s => s.maxCombo >= 5 },
     { id: "streak_10", icon: "☄️", de: ["Wissens-Serie", "Erreiche eine 10er-Combo."], en: ["Unbroken Mind", "Reach a 10x combo."], check: s => s.maxCombo >= 10 },
-    { id: "first_boss", icon: "🐉", de: ["Boss-Jäger", "Besiege deinen ersten Boss."], en: ["Boss Slayer", "Defeat your first boss."], check: s => s.bossesDefeated >= 1 },
-    { id: "elite_boss", icon: "👑", de: ["Königsmörder", "Besiege einen Elite-Boss (alle 3 Level)."], en: ["Kingslayer", "Defeat an Elite Boss (every 3 levels)."], check: s => (s.eliteDefeated || 0) >= 1 },
-    { id: "five_bosses", icon: "🏆", de: ["Unaufhaltsam", "Besiege insgesamt 5 Bosse."], en: ["Unstoppable", "Defeat 5 bosses in total."], check: s => s.bossesDefeated >= 5 },
-    { id: "hard_boss", icon: "💀", de: ["Meister-Kämpfer", "Besiege einen Boss auf Schwer."], en: ["Hardcore Scholar", "Defeat a boss on Hard difficulty."], check: s => s.hardBossDefeated >= 1 },
-    { id: "first_upgrade", icon: "🛒", de: ["Aufgerüstet", "Kaufe dein erstes Upgrade im Shop."], en: ["Gear Up", "Buy your first shop upgrade."], check: s => s.upgradesBought >= 1 },
-    { id: "skill_master", icon: "🔮", de: ["Taktiker", "Setze 3 Kampf-Fähigkeiten ein."], en: ["Tactician", "Use 3 combat skills."], check: s => (s.skillsUsed || 0) >= 3 },
-    { id: "speed_demon", icon: "⚡", de: ["Geistesblitz", "Lande 5 schnelle Antworten mit Tempo-Bonus."], en: ["Quick Thinker", "Land 5 fast Speed-Bonus answers."], check: s => (s.fastHits || 0) >= 5 },
+    { id: "first_boss", icon: "04", de: ["Boss-Jäger", "Besiege deinen ersten Boss."], en: ["Boss Slayer", "Defeat your first boss."], check: s => s.bossesDefeated >= 1 },
+    { id: "elite_boss", icon: "05", de: ["Königsmörder", "Besiege einen Elite-Boss (alle 3 Level)."], en: ["Kingslayer", "Defeat an Elite Boss (every 3 levels)."], check: s => (s.eliteDefeated || 0) >= 1 },
+    { id: "five_bosses", icon: "06", de: ["Unaufhaltsam", "Besiege insgesamt 5 Bosse."], en: ["Unstoppable", "Defeat 5 bosses in total."], check: s => s.bossesDefeated >= 5 },
+    { id: "hard_boss", icon: "07", de: ["Meister-Kämpfer", "Besiege einen Boss auf Schwer."], en: ["Hardcore Scholar", "Defeat a boss on Hard difficulty."], check: s => s.hardBossDefeated >= 1 },
+    { id: "first_upgrade", icon: "08", de: ["Aufgerüstet", "Kaufe dein erstes Upgrade im Shop."], en: ["Gear Up", "Buy your first shop upgrade."], check: s => s.upgradesBought >= 1 },
+    { id: "skill_master", icon: "09", de: ["Taktiker", "Setze 3 Kampf-Fähigkeiten ein."], en: ["Tactician", "Use 3 combat skills."], check: s => (s.skillsUsed || 0) >= 3 },
+    { id: "speed_demon", icon: "10", de: ["Geistesblitz", "Lande 5 schnelle Antworten mit Tempo-Bonus."], en: ["Quick Thinker", "Land 5 fast Speed-Bonus answers."], check: s => (s.fastHits || 0) >= 5 },
     { id: "relic_hunter", icon: "🎁", de: ["Relikt-Sammler", "Sammle 3 Roguelite-Relikte."], en: ["Relic Hunter", "Collect 3 Roguelite relics."], check: s => (s.relicsCollected || 0) >= 3 },
-    { id: "rabbit_hole", icon: "🧭", de: ["Wissens-Reisender", "Erkunde 5 Artikel in einem einzigen Run."], en: ["Rabbit Hole Explorer", "Visit 5 articles in a single run."], check: s => (s.maxPath || 0) >= 5 }
+    { id: "rabbit_hole", icon: "12", de: ["Wissens-Reisender", "Erkunde 5 Artikel in einem einzigen Run."], en: ["Rabbit Hole Explorer", "Visit 5 articles in a single run."], check: s => (s.maxPath || 0) >= 5 }
   ];
 
   let achState = {
@@ -2163,7 +2163,7 @@
   function renderAchModal() {
     el.achTitle.textContent = I18N[state.lang].achTitle;
     el.closeAchBtn.textContent = I18N[state.lang].closeBtn;
-    el.openAchBtn.textContent = `🏆 ${achState.unlocked.length}/${ACHIEVEMENTS.length}`;
+    el.openAchBtn.textContent = `${state.lang === "de" ? "Erfolge" : "Awards"} ${achState.unlocked.length}/${ACHIEVEMENTS.length}`;
     el.achList.innerHTML = "";
     for (const a of ACHIEVEMENTS) {
       const isUnlocked = achState.unlocked.includes(a.id);
@@ -2207,7 +2207,9 @@
     if (savedSound === "0") soundEnabled = false;
   } catch (_) {}
   function syncSoundBtn() {
-    el.soundToggleBtn.textContent = soundEnabled ? "🔊" : "🔇";
+    el.soundToggleBtn.innerHTML = soundEnabled
+      ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`
+      : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
     el.soundToggleBtn.classList.toggle("active", soundEnabled);
     el.soundToggleBtn.setAttribute("aria-pressed", String(soundEnabled));
   }
@@ -2335,7 +2337,7 @@
       div.className = "ach-item unlocked";
       const icon = document.createElement("span");
       icon.className = "ach-icon";
-      icon.textContent = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : "🏅";
+      icon.textContent = `#${i + 1}`;
       const info = document.createElement("div");
       info.className = "ach-info";
       const strong = document.createElement("strong");
@@ -2624,11 +2626,11 @@
 
   function updateSkillLabels() {
     const sk = I18N[state.lang].skills;
-    el.skillScanBtn.querySelector(".sk-name").textContent = `🔍 ${sk.scan.name}`;
+    el.skillScanBtn.querySelector(".sk-name").textContent = sk.scan.name;
     el.skillScanBtn.title = sk.scan.hint;
-    el.skillOverdriveBtn.querySelector(".sk-name").textContent = `⚡ ${sk.overdrive.name}`;
+    el.skillOverdriveBtn.querySelector(".sk-name").textContent = sk.overdrive.name;
     el.skillOverdriveBtn.title = sk.overdrive.hint;
-    el.skillShieldBtn.querySelector(".sk-name").textContent = `🛡️ ${sk.shield.name}`;
+    el.skillShieldBtn.querySelector(".sk-name").textContent = sk.shield.name;
     el.skillShieldBtn.title = sk.shield.hint;
   }
 
@@ -3719,7 +3721,7 @@
     el.bossAvatarWrap.innerHTML = "";
     const hideBoss = state.currentQuestion && state.currentQuestion.type === "who" && !state.questionAnswered;
     if (hideBoss) {
-      el.bossAvatarWrap.textContent = "🎭";
+      el.bossAvatarWrap.textContent = "?";
       return;
     }
     if (state.bossThumb) {
@@ -3728,11 +3730,11 @@
       img.alt = state.bossTitle || "Boss";
       img.className = "boss-thumb";
       img.onerror = () => {
-        el.bossAvatarWrap.textContent = state.bossIsElite ? "👑" : "🐉";
+        el.bossAvatarWrap.textContent = state.bossIsElite ? "E" : "B";
       };
       el.bossAvatarWrap.appendChild(img);
     } else {
-      el.bossAvatarWrap.textContent = state.bossIsElite ? "👑" : "🐉";
+      el.bossAvatarWrap.textContent = state.bossIsElite ? "E" : "B";
     }
   }
 
@@ -3817,7 +3819,7 @@
     const hideBoss = state.currentQuestion && state.currentQuestion.type === "who" && !state.questionAnswered;
     const rankTitles = BOSS_TITLES[state.lang];
     const rankWord = state.bossRank || rankTitles[(state.level - 1) % rankTitles.length];
-    if (el.bossRank) el.bossRank.textContent = `${state.bossIsElite ? "👑 " : ""}${rankWord}`;
+    if (el.bossRank) el.bossRank.textContent = `${state.bossIsElite ? "Elite, " : ""}${rankWord}`;
     el.bossName.textContent = hideBoss ? "???" : (state.bossTitle || state.bossDisplayName || state.currentTopic || "Boss");
     el.bossHpText.textContent = `${state.bossHp}/${state.bossMaxHp}`;
     el.bossHpBar.style.width = `${Math.max(0, bossPct * 100)}%`;
@@ -3894,7 +3896,7 @@
     achState.skillsUsed = (achState.skillsUsed || 0) + 1;
     showLog(I18N[state.lang].skillUsedOverdrive);
     playSound("skill");
-    triggerAnim(el.playerCard, "anim-heal", "⚡ 2× CRIT", "heal");
+    triggerAnim(el.playerCard, "anim-heal", "2x CRIT", "heal");
     checkAchievements();
     updateUI();
   };
@@ -3906,7 +3908,7 @@
     achState.skillsUsed = (achState.skillsUsed || 0) + 1;
     showLog(I18N[state.lang].skillUsedShield);
     playSound("shield");
-    triggerAnim(el.playerCard, "anim-heal", "🛡️ AEGIS", "heal");
+    triggerAnim(el.playerCard, "anim-heal", "AEGIS", "heal");
     checkAchievements();
     updateUI();
   };
@@ -4154,7 +4156,7 @@
           shareUrl = `\n${base}?${sp.toString()}`;
         }
       } catch (_) {}
-      const share = `⚔️ WikiQuest RPG [Rank ${rank}]\n🏆 ${state.score} ${t.pts} · 🐉 ${state.bossesDefeatedRun} · 🔥 ${state.maxComboRun}x · 🎯 ${acc}%\n🧭 ${pathText}${shareUrl}`;
+      const share = `WikiQuest RPG [Rank ${rank}]\n${state.score} ${t.pts}, ${state.bossesDefeatedRun} Bosse, ${state.maxComboRun}x Combo, ${acc}%\n${pathText}${shareUrl}`;
       try {
         await navigator.clipboard.writeText(share);
         el.recapCopyBtn.textContent = t.recapCopied;
@@ -4354,7 +4356,7 @@
       showLog(t.hit(dmg, isCrit, gotSpeed));
       playSound(isCrit ? "crit" : "hit");
       vibrate(isCrit ? [25, 30, 35] : 18);
-      triggerAnim(el.bossCard, isCrit ? "anim-crit" : "anim-hit", `${isCrit ? "💥 " : ""}-${dmg} HP`, "boss");
+      triggerAnim(el.bossCard, isCrit ? "anim-crit" : "anim-hit", `-${dmg} HP`, "boss");
       if (isCrit) spawnBurst(["#f1c40f", "#ff6b6b", "#ffffff"], 12);
 
       // Prefetch next boss silently once current boss drops below 55% HP -> zero-latency transition!
@@ -4386,7 +4388,7 @@
         playSound("bossKO");
         vibrate([40, 30, 60]);
         spawnBurst(["#f1c40f", "#2ecc71", "#c98a2c", "#ff4757"], 28);
-        triggerAnim(el.bossCard, "anim-defeat", "🏆 KO!", "boss");
+        triggerAnim(el.bossCard, "anim-defeat", "KO!", "boss");
         triggerAnim(el.playerCard, "anim-heal", "+25 HP", "heal");
 
         recordHighscore();
@@ -4412,7 +4414,7 @@
         showLog(t.shieldBlocked);
         playSound("shield");
         vibrate(30);
-        triggerAnim(el.playerCard, "anim-heal", "🛡️ BLOCKED!", "heal");
+        triggerAnim(el.playerCard, "anim-heal", "BLOCKED", "heal");
       } else {
         const keptHalf = hasRelic("flame") && state.combo > 1;
         state.combo = keptHalf ? Math.floor(state.combo / 2) : 0;
@@ -4611,7 +4613,7 @@
   el.randomBtn.onclick = async () => {
     el.randomBtn.disabled = true;
     isDailyRun = false;
-    showLog(I18N[state.lang].searching("🎲"));
+    showLog(I18N[state.lang].searching("Wikipedia"));
     try {
       const topic = await fetchRandomQualityTopic();
       el.input.value = topic;
