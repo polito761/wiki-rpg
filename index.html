@@ -2999,9 +2999,17 @@
       .trim();
   }
 
+  function getMaskTokens(title) {
+    return stripParens(title)
+      .toLowerCase()
+      .replace(/[^a-zäöüß0-9\s]/g, " ")
+      .split(/\s+/)
+      .filter(w => w.length >= 4 && !STOP_WORDS.has(w) && !GENERIC_WORDS.has(w));
+  }
+
   function maskWhoClue(sentence, title) {
     let out = maskTitleSmart(sentence, title, "???");
-    const core = getCoreTokens(title);
+    const core = getMaskTokens(title);
     for (const tok of core) {
       if (tok.length >= 4) {
         const stem = tok.length >= 9 ? tok.slice(0, -2) : tok;
@@ -3014,9 +3022,9 @@
 
   function maskWithBlank(sentence, title) {
     let out = maskTitleSmart(sentence, title, "___");
-    const core = getCoreTokens(title);
+    const core = getMaskTokens(title);
     for (const tok of core) {
-      if (tok.length >= 5) {
+      if (tok.length >= 4) {
         const stem = tok.length >= 9 ? tok.slice(0, -2) : tok;
         out = out.replace(new RegExp(`\\b${umlautFuzzyPattern(stem)}[a-zäöüß]{0,4}\\b`, "gi"), "___");
       }
@@ -3183,8 +3191,14 @@
     }
     if (pickedWrongs.length < 3) return null;
 
-    const clozeSentence = rawSentence.replace(new RegExp(`\\b${escapeRegExp(answer)}\\b`), "________");
+    let clozeSentence = rawSentence.replace(new RegExp(`\\b${escapeRegExp(answer)}\\b`), "________");
     if (clozeSentence === rawSentence) return null;
+    // Strip synonym/alias/pronunciation parentheticals directly following the cloze blank
+    clozeSentence = clozeSentence
+      .replace(/(________)\s*\(([^()]{1,220})\)/g, (full, ph, inner) => hasBalancedMetaParen(inner) ? ph : full)
+      .replace(/\s+([,;.:!])/g, "$1")
+      .replace(/\s{2,}/g, " ")
+      .trim();
 
     return {
       type: "cloze",
