@@ -3267,50 +3267,67 @@
 
   const articleThumbCache = new Map();
 
-  async function buildQuestionsForArticle(seedTitle) {
+  async function buildQuestionsForArticle(seedTitle, opts = {}) {
     const t = I18N[state.lang];
     const qDiff = getEffectiveQuestionDiff();
-    const article = await fetchArticleData(seedTitle, qDiff === "hard");
+    const useFull = opts.fullArticle !== undefined ? opts.fullArticle : (qDiff === "hard");
+    const maxQ = opts.maxQuestions || 10;
+    const allowRecycle = !!opts.allowRecycle;
+    const article = await fetchArticleData(seedTitle, useFull);
     if (!article) return null;
 
     if (article.thumb) articleThumbCache.set(article.title, article.thumb);
 
     let rawSents = extractRawSentences(article.extract, false);
-    if (rawSents.length < 3) rawSents = extractRawSentences(article.extract, true);
-    if (qDiff === "hard" && rawSents.length > 5) rawSents = rawSents.slice(2);
-    else if (qDiff === "easy") rawSents = rawSents.slice(0, 4);
+    if (rawSents.length < 4) rawSents = extractRawSentences(article.extract, true);
+    if (qDiff === "hard" && !opts.fullArticle && rawSents.length > 8) rawSents = rawSents.slice(2);
     if (rawSents.length === 0) return null;
 
     const bundle = await fetchDistractorBundle(qDiff === "easy" ? [] : article.links);
     const articleKeywords = [...bundle.keywords, ...extractKeywords(article.extract, article.title)];
 
+    const typePool = ["cloze", "who", "tf", "fact"];
     const desiredOrder = shuffle(["cloze", "who", "tf", "fact", "cloze"]);
     const built = [];
-    for (let i = 0; i < Math.min(rawSents.length, 5); i++) {
-      const sent = rawSents[i];
-      const preferred = desiredOrder[i % desiredOrder.length];
-      let q = null;
-      if (preferred === "cloze") q = buildClozeQuestion(sent, article.title, articleKeywords, qDiff, t);
-      else if (preferred === "who") q = buildWhoQuestion(sent, article.title, article.links, qDiff, t);
-      else if (preferred === "tf") q = buildTfQuestion(sent, article.title, bundle.related, qDiff, t, article.extract);
-      else q = buildFactQuestion(sent, article.title, bundle.related, qDiff, t, article.extract);
+    const builtFps = new Set();
 
-      if (!q) q = buildFactQuestion(sent, article.title, bundle.related, qDiff, t, article.extract);
-      if (!q) q = buildTfQuestion(sent, article.title, bundle.related, qDiff, t, article.extract);
+    const buildByType = (type, sent) => {
+      if (type === "cloze") return buildClozeQuestion(sent, article.title, articleKeywords, qDiff, t);
+      if (type === "who") return buildWhoQuestion(sent, article.title, article.links, qDiff, t);
+      if (type === "tf") return buildTfQuestion(sent, article.title, bundle.related, qDiff, t, article.extract);
+      return buildFactQuestion(sent, article.title, bundle.related, qDiff, t, article.extract);
+    };
 
-      if (q && !state.askedFingerprints.has(q.fingerprint)) {
-        q.thumb = article.thumb;
-        built.push(q);
+    const trySentences = (ignoreAsked) => {
+      const scanOrder = opts.fullArticle ? shuffle(rawSents.slice()) : rawSents;
+      for (let i = 0; i < scanOrder.length && built.length < maxQ; i++) {
+        const sent = scanOrder[i];
+        const preferred = desiredOrder[i % desiredOrder.length];
+        const candidates = [preferred, ...typePool.filter(tp => tp !== preferred)];
+        for (const tp of candidates) {
+          const q = buildByType(tp, sent);
+          if (!q || builtFps.has(q.fingerprint)) continue;
+          if (!ignoreAsked && state.askedFingerprints.has(q.fingerprint)) continue;
+          q.thumb = article.thumb;
+          built.push(q);
+          builtFps.add(q.fingerprint);
+          break;
+        }
       }
+    };
+
+    trySentences(false);
+    if (built.length === 0 && allowRecycle) {
+      trySentences(true);
     }
     if (built.length === 0) return null;
     return { article, questions: built };
   }
 
-  async function loadMoreQuestions(seedTitle) {
+  async function loadMoreQuestions(seedTitle, opts = {}) {
     const t = I18N[state.lang];
     showLog(t.loading(seedTitle));
-    const res = await buildQuestionsForArticle(seedTitle);
+    const res = await buildQuestionsForArticle(seedTitle, opts);
     if (!res) return null;
 
     state.visited.add(res.article.title);
@@ -3891,11 +3908,21 @@
     state.currentQuestion = null;
 
     const t = I18N[state.lang];
-    el.questionText.textContent = t.loading(state.linkQueue[0] || state.bossTitle || state.currentTopic);
+    el.questionText.textContent = t.loading(state.bossTitle || state.linkQueue[0] || state.currentTopic);
     el.questionQuote.classList.add("hidden");
     el.options.innerHTML = `<div class="skeleton-opt"></div><div class="skeleton-opt"></div>`;
 
     try {
+      // Never switch to a completely different topic while the current boss is still alive!
+      if (state.questionQueue.length === 0 && state.bossHp > 0 && state.bossTitle) {
+        await loadMoreQuestions(state.bossTitle, { fullArticle: true, maxQuestions: 16 });
+        if (myGen !== loadGeneration) return;
+        if (state.questionQueue.length === 0) {
+          await loadMoreQuestions(state.bossTitle, { fullArticle: true, maxQuestions: 12, allowRecycle: true });
+          if (myGen !== loadGeneration) return;
+        }
+      }
+
       while (state.questionQueue.length === 0) {
         const nextTitle = state.linkQueue.shift();
         if (!nextTitle) {
