@@ -2735,8 +2735,8 @@
           : "Auto-select the winning chat answer after 5 seconds (once votes arrive)";
       }
       el.twitchHint.textContent = isDe
-        ? "Jeder Zuschauer hat eine Stimme pro Frage und kann sie durch eine neue Zahl aktualisieren. Die Verbindung läuft direkt in deinem Browser über Twitch IRC (read-only)."
-        : "Each viewer gets one vote per question and can update it with a new number. Connects directly from your browser via read-only Twitch IRC.";
+        ? "Im Kampf: 1 bis 4 (oder ja/nein) stimmt ab, eine Stimme pro Zuschauer. In der Lobby: !thema <Begriff> oder !1 bis !6 startet ein neues Thema automatisch auf Mittel. Läuft direkt im Browser über Twitch IRC (read-only)."
+        : "In battle: 1 to 4 (or yes/no) votes, one vote per viewer. In lobby: !topic <term> or !1 to !6 starts a new topic automatically on Medium. Runs directly in your browser via read-only Twitch IRC.";
       el.closeTwitchBtn.textContent = t.closeBtn;
       el.twitchPollTitle.textContent = isDe ? `Chat-Abstimmung (#${twitchState.channel || "..."})` : `Chat Vote (#${twitchState.channel || "..."})`;
       updateTwitchStatusUI();
@@ -4818,7 +4818,8 @@
     error: "",
     votesByUser: new Map(),
     autoTimer: null,
-    autoRemaining: 0
+    autoRemaining: 0,
+    topicStarting: false
   };
 
   function stopTwitchAutoTimer() {
@@ -4961,9 +4962,38 @@
       return;
     }
     const m = line.match(/:([a-zA-Z0-9_]+)![^ ]+ PRIVMSG #[^ ]+ :(.+)/);
-    if (!m || !state.currentQuestion || state.questionAnswered) return;
+    if (!m) return;
     const user = m[1].toLowerCase();
-    const msg = m[2].trim().toLowerCase();
+    const rawMsg = m[2].trim();
+    const msg = rawMsg.toLowerCase();
+
+    // Lobby mode: allow Twitch chat to pick the next topic (!thema <Begriff>, !topic <term>, or !1-!6) always on Medium
+    if (!state.active && !twitchState.topicStarting) {
+      let pickedTopic = "";
+      const cmdMatch = rawMsg.match(/^!(?:thema|topic)\s+(.{2,60})$/i);
+      if (cmdMatch) {
+        pickedTopic = cmdMatch[1].replace(/[<>"]/g, "").trim();
+      } else {
+        const quickMatch = msg.match(/^!([1-6])\b/);
+        if (quickMatch) {
+          const qt = I18N[state.lang].quickTopics[parseInt(quickMatch[1], 10) - 1];
+          if (qt) pickedTopic = qt.query;
+        }
+      }
+      if (pickedTopic) {
+        twitchState.topicStarting = true;
+        setDifficulty("medium");
+        el.input.value = pickedTopic;
+        el.twitchModal.classList.add("hidden");
+        showLog(state.lang === "de" ? `Twitch-Chat (${user}) wählt: ${pickedTopic} (Mittel)` : `Twitch chat (${user}) picked: ${pickedTopic} (Medium)`);
+        Promise.resolve(startRunWithTopic(pickedTopic)).finally(() => {
+          setTimeout(() => { twitchState.topicStarting = false; }, 3000);
+        });
+      }
+      return;
+    }
+
+    if (!state.currentQuestion || state.questionAnswered) return;
     const q = state.currentQuestion;
     const maxOpt = q.options.length;
     let choice = -1;
@@ -5012,6 +5042,7 @@
     twitchState.channel = channel;
     twitchState.connecting = true;
     twitchState.error = "";
+    setDifficulty("medium");
     updateTwitchStatusUI();
     try {
       const ws = new WebSocket("wss://irc-ws.chat.twitch.tv:443");
