@@ -1114,7 +1114,7 @@
 
     /* Mobile-First Optimization */
     @media (max-width: 640px) {
-      body { padding: 10px 10px max(24px, env(safe-area-inset-bottom)); }
+      body { padding: 10px 10px max(140px, calc(128px + env(safe-area-inset-bottom))); }
       .app { gap: 11px; }
       header { padding: 4px 2px 10px; gap: 8px; }
       .brand-group { width: 100%; justify-content: space-between; }
@@ -2505,7 +2505,7 @@
     el.nextBtn.classList.add("hidden");
     if (el.retryBtn) el.retryBtn.classList.add("hidden");
     el.logWrap.classList.remove("has-next");
-    el.log.textContent = I18N[state.lang].initialLog;
+    showLog(I18N[state.lang].initialLog);
     renderClassGrid();
     renderQuickTopics();
     refreshResumeBanner();
@@ -2577,7 +2577,7 @@
     updateSkillLabels();
     refreshResumeBanner();
     if (!state.active) {
-      el.log.textContent = t.initialLog;
+      showLog(t.initialLog);
     }
     updateUI();
   }
@@ -2615,8 +2615,17 @@
     }
   }
 
+  function showLog(msg) {
+    el.log.textContent = msg;
+    el.logWrap.classList.remove("hidden");
+  }
+  function hideLog() {
+    el.log.textContent = "";
+    el.logWrap.classList.add("hidden");
+  }
+
   function showRetryError(errMsg, retryFn) {
-    el.log.textContent = I18N[state.lang].apiErr(errMsg);
+    showLog(I18N[state.lang].apiErr(errMsg));
     lastRetryAction = retryFn || null;
     if (el.retryBtn) el.retryBtn.classList.toggle("hidden", !lastRetryAction);
   }
@@ -2834,12 +2843,155 @@
     return true;
   }
 
+  const COUNTRY_LANG_ADJ = new Set([
+    // Countries, continents, regions
+    "deutschland", "österreich", "schweiz", "frankreich", "italien", "spanien", "portugal",
+    "england", "großbritannien", "irland", "schottland", "niederlande", "belgien", "luxemburg",
+    "dänemark", "norwegen", "schweden", "finnland", "polen", "tschechien", "ungarn", "rumänien",
+    "bulgarien", "griechenland", "türkei", "russland", "ukraine", "weißrussland", "kroatien",
+    "serbien", "slowenien", "slowakei", "israel", "ägypten", "marokko", "algerien", "tunesien",
+    "südafrika", "nigeria", "kenia", "äthiopien", "kanada", "amerika", "vereinigte", "mexiko",
+    "brasilien", "argentinien", "chile", "kolumbien", "peru", "venezuela", "kuba", "japan",
+    "china", "korea", "südkorea", "nordkorea", "indien", "pakistan", "indonesien", "vietnam",
+    "thailand", "malaysia", "philippinen", "iran", "irak", "syrien", "saudi", "australien",
+    "neuseeland", "europa", "asien", "afrika", "nordamerika", "südamerika", "antarktis", "ozeanien",
+    "germany", "austria", "switzerland", "france", "italy", "spain", "portugal", "england",
+    "britain", "ireland", "scotland", "netherlands", "belgium", "denmark", "norway", "sweden",
+    "finland", "poland", "hungary", "greece", "turkey", "russia", "ukraine", "egypt", "canada",
+    "america", "mexico", "brazil", "argentina", "chile", "japan", "china", "korea", "india",
+    "indonesia", "vietnam", "thailand", "australia", "europe", "asia", "africa", "antarctica",
+    // Languages & nationalities
+    "deutsch", "englisch", "französisch", "spanisch", "italienisch", "portugiesisch", "russisch",
+    "chinesisch", "japanisch", "koreanisch", "arabisch", "türkisch", "griechisch", "lateinisch",
+    "polnisch", "schwedisch", "norwegisch", "dänisch", "finnisch", "niederländisch", "ungarisch",
+    "tschechisch", "hebräisch", "persisch", "hindi", "kanadisch", "amerikanisch", "britisch",
+    "australisch", "indisch", "afrikanisch", "europäisch", "asiatisch", "schweizerisch",
+    "österreichisch", "südafrikanisch", "brasilianisch", "mexikanisch", "german", "english",
+    "french", "spanish", "italian", "portuguese", "russian", "chinese", "japanese", "korean",
+    "arabic", "turkish", "greek", "latin", "polish", "swedish", "dutch", "canadian", "american",
+    "british", "australian", "indian", "african", "european", "asian"
+  ]);
+
+  const BAD_STARTER_RE = /^(?:Ebenfalls|Zudem|Darüber hinaus|Außerdem|Ferner|Weiterhin|Zusätzlich|Jedoch|Allerdings|Dennoch|Daher|Deshalb|Deswegen|Somit|Folglich|Dabei|Dort|Darin|Darunter|Hierbei|Hierzu|Dazu|Dagegen|Hingegen|Trotzdem|Des Weiteren|Nicht zuletzt|Im Gegensatz|Im Vergleich|Auf diese Weise|In dieser|In diesem|In diesen|Aus diesem|Vor diesem|Nach dieser|Nach diesem|Unter anderem|Dieser|Diese|Dieses|Diesen|Diesem|Dessen|Deren|Er|Sie|Es|Ihr|Ihre|Sein|Seine|Auch|Erst|Später|Späterhin|Schließlich|Insgesamt|Infolgedessen|Demzufolge|Analog|Entsprechend|Gleichzeitig|Ebenso|Währenddessen|Danach|Anschließend|Zuvor|Also|Moreover|Furthermore|Additionally|However|Nevertheless|Therefore|Thus|Hence|Consequently|Meanwhile|Thereafter|Subsequently|Previously|Earlier|Later|Finally|Likewise|Similarly|Instead|Rather|Besides|This|These|Those|That|Such|They|Their|It|Its|He|His|She|Her|Again|Still|Then|Also)\b/i;
+
+  const BRAND_QUALIFIERS = new Set([
+    "google", "microsoft", "apple", "meta", "amazon", "openai", "anthropic", "nvidia", "sony",
+    "nintendo", "film", "band", "stadt", "planet", "fluss", "berg", "kirche", "schloss", "insel",
+    "sprache", "sprachmodell", "software", "unternehmen", "verein", "new", "san", "los", "las", "saint"
+  ]);
+
+  function isCountryOrLangOrAdj(word) {
+    const low = (word || "").toLowerCase();
+    if (!low) return true;
+    if (COUNTRY_LANG_ADJ.has(low)) return true;
+    if (state.lang === "de") {
+      if (/(?:isch|ische|ischen|ischer|isches|lich|liche|lichen|licher|liches|bar|bare|baren|sam|same|samen|los|lose|losen|haft|hafte|haften|ell|elle|ellen|iv|ive|iven|ös|öse|ösen)$/i.test(low)) return true;
+    } else {
+      if (/(?:ish|ese|ean|ian|ous|ful|less|able|ible|ive|ic|ical|al|ly)$/i.test(low) && low.length >= 6) return true;
+    }
+    return false;
+  }
+
+  function getWordCategory(word) {
+    const low = word.toLowerCase();
+    if (state.lang === "de") {
+      if (/(?:ung|ungen)$/.test(low)) return low.endsWith("en") ? "de_pl_ung" : "de_fem_ung";
+      if (/(?:heit|keit|schaft)$/.test(low)) return "de_fem_heit";
+      if (/(?:ion|ionen)$/.test(low)) return low.endsWith("en") ? "de_pl_ion" : "de_fem_ion";
+      if (/(?:tät|täten)$/.test(low)) return low.endsWith("en") ? "de_pl_taet" : "de_fem_taet";
+      if (/(?:ismus)$/.test(low)) return "de_masc_ismus";
+      if (/(?:ment|mente)$/.test(low)) return low.endsWith("e") ? "de_pl_ment" : "de_neut_ment";
+      if (/(?:um)$/.test(low)) return "de_neut_um";
+      if (/(?:nis|nisse)$/.test(low)) return low.endsWith("e") ? "de_pl_nis" : "de_neut_nis";
+      if (/(?:er|or)$/.test(low)) return "de_masc_er";
+      if (/(?:ie|ik)$/.test(low)) return "de_fem_ik";
+      if (/(?:en|ern)$/.test(low)) return "de_pl_en";
+      return "de_noun";
+    }
+    if (/(?:tion|sion)$/.test(low)) return "en_ion";
+    if (/ing$/.test(low)) return "en_ing";
+    if (/ity$/.test(low)) return "en_ity";
+    if (/ment$/.test(low)) return "en_ment";
+    if (/ism$/.test(low)) return "en_ism";
+    if (/s$/.test(low) && !/ss$/.test(low)) return "en_pl";
+    return "en_noun";
+  }
+
+  function stripParens(title) {
+    return (title || "").replace(/\s*\(.*?\)\s*/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  function getCoreTokens(title) {
+    return stripParens(title)
+      .toLowerCase()
+      .replace(/[^a-zäöüß0-9\s]/g, " ")
+      .split(/\s+/)
+      .filter(w => w.length >= 4 && !STOP_WORDS.has(w) && !GENERIC_WORDS.has(w) && !BRAND_QUALIFIERS.has(w));
+  }
+
+  function titlesReferToSameConcept(a, b) {
+    const ba = stripParens(a).toLowerCase();
+    const bb = stripParens(b).toLowerCase();
+    if (!ba || !bb) return false;
+    if (ba === bb || ba.includes(bb) || bb.includes(ba)) return true;
+    const ca = new Set(getCoreTokens(a));
+    const cb = getCoreTokens(b);
+    return cb.some(tok => ca.has(tok));
+  }
+
+  function maskWhoClue(sentence, title) {
+    let out = maskTitleSmart(sentence, title, "???");
+    const core = getCoreTokens(title);
+    for (const tok of core) {
+      if (tok.length >= 4) {
+        const stem = tok.length >= 9 ? tok.slice(0, -2) : tok;
+        out = out.replace(new RegExp(`\\b${umlautFuzzyPattern(stem)}[a-zäöüß]{0,4}\\b`, "gi"), "???");
+      }
+    }
+    out = out.replace(/(\?\?\?)(\s+\?\?\?)+/g, "???");
+    return out;
+  }
+
+  function maskWithBlank(sentence, title) {
+    let out = maskTitleSmart(sentence, title, "___");
+    const core = getCoreTokens(title);
+    for (const tok of core) {
+      if (tok.length >= 5) {
+        const stem = tok.length >= 9 ? tok.slice(0, -2) : tok;
+        out = out.replace(new RegExp(`\\b${umlautFuzzyPattern(stem)}[a-zäöüß]{0,4}\\b`, "gi"), "___");
+      }
+    }
+    out = out
+      .replace(/(___)(\s+___)+/g, "___")
+      .replace(/\b(?:Der|Die|Das|Den|Dem|Des|Ein|Eine|Einen|Einem|Einer|Eines)\s+___/g, "___")
+      .replace(/\b(?:der|die|das|den|dem|des|ein|eine|einen|einem|einer|eines)\s+___/g, "___")
+      .replace(/\b(?:The|A|An)\s+___/g, "___")
+      .replace(/\b(?:the|a|an)\s+___/g, "___")
+      .replace(/\b(Im|im)\s+___/g, (_, p) => p === "Im" ? "In ___" : "in ___")
+      .replace(/\b(Am|am)\s+___/g, (_, p) => p === "Am" ? "An ___" : "an ___")
+      .replace(/\b(Vom|vom)\s+___/g, (_, p) => p === "Vom" ? "Von ___" : "von ___")
+      .replace(/\b(Zum|Zur|zum|zur)\s+___/g, (_, p) => p[0] === "Z" ? "Zu ___" : "zu ___");
+    return out;
+  }
+
+  function overlapsTargetTopic(distractorRaw, targetTitle, targetExtract) {
+    if (!targetExtract) return false;
+    const dTok = getSignificantTokens(distractorRaw);
+    const tTok = getSignificantTokens(`${targetTitle} ${targetExtract.slice(0, 600)}`);
+    if (dTok.size === 0 || tTok.size === 0) return false;
+    let overlap = 0;
+    for (const tok of dTok) if (tTok.has(tok)) overlap += 1;
+    const ratio = overlap / Math.min(dTok.size, tTok.size);
+    return overlap >= 3 || ratio >= 0.4;
+  }
+
   function extractRawSentences(text, allowYears = false) {
     return splitIntoSentences(text).filter(s =>
       s.length >= 55 &&
       s.length <= 210 &&
       /^[A-ZÄÖÜ]/.test(s) &&
       /[.!?]$/.test(s) &&
+      !BAD_STARTER_RE.test(s) &&
       !s.includes("==") &&
       !s.includes("|") &&
       !s.includes("ISBN") &&
@@ -2862,7 +3014,7 @@
     while ((m = re.exec(text)) !== null) {
       const w = m[1];
       const low = w.toLowerCase();
-      if (STOP_WORDS.has(low) || GENERIC_WORDS.has(low) || excludeWords.has(low) || seen.has(low)) continue;
+      if (STOP_WORDS.has(low) || GENERIC_WORDS.has(low) || isCountryOrLangOrAdj(w) || excludeWords.has(low) || seen.has(low)) continue;
       // Avoid words ending in weak adverbial/comparative suffixes
       if (state.lang === "de" && /(?:sweise|licher|lichem|lichen|liches)$/i.test(low)) continue;
       seen.add(low);
@@ -2872,7 +3024,7 @@
       const reLow = /(?<=[\s(,„"'])([a-z]{7,18})\b/g;
       while ((m = reLow.exec(text)) !== null) {
         const w = m[1];
-        if (STOP_WORDS.has(w) || GENERIC_WORDS.has(w) || excludeWords.has(w) || seen.has(w)) continue;
+        if (STOP_WORDS.has(w) || GENERIC_WORDS.has(w) || isCountryOrLangOrAdj(w) || excludeWords.has(w) || seen.has(w)) continue;
         seen.add(w);
         words.push(w);
       }
@@ -2941,18 +3093,30 @@
 
   function buildClozeQuestion(rawSentence, articleTitle, poolKeywords, qDiff, t) {
     const localTerms = extractKeywords(rawSentence, articleTitle, true).filter(w =>
-      !articleTitle.toLowerCase().includes(w.toLowerCase()) && w.length >= 5
+      !articleTitle.toLowerCase().includes(w.toLowerCase()) && !isCountryOrLangOrAdj(w) && w.length >= 5
     );
     if (localTerms.length === 0) return null;
     const answer = localTerms[Math.floor(Math.random() * localTerms.length)];
     const isCap = /^[A-ZÄÖÜ]/.test(answer);
-    const wrongPool = shuffle(poolKeywords.filter(w =>
+    const ansCat = getWordCategory(answer);
+    const basePool = poolKeywords.filter(w =>
       w.toLowerCase() !== answer.toLowerCase() &&
       /^[A-ZÄÖÜ]/.test(w) === isCap &&
+      !isCountryOrLangOrAdj(w) &&
       !articleTitle.toLowerCase().includes(w.toLowerCase()) &&
+      !w.toLowerCase().includes(answer.toLowerCase()) &&
+      !answer.toLowerCase().includes(w.toLowerCase()) &&
       Math.abs(w.length - answer.length) <= 8
-    ));
-    if (wrongPool.length < 3) return null;
+    );
+    // Prefer grammatically matching distractors (same suffix/genus/number category), then fall back to clean noun pool
+    const sameCat = shuffle(basePool.filter(w => getWordCategory(w) === ansCat));
+    const otherCat = shuffle(basePool.filter(w => getWordCategory(w) !== ansCat));
+    const pickedWrongs = [];
+    for (const w of [...sameCat, ...otherCat]) {
+      if (!pickedWrongs.some(p => p.toLowerCase() === w.toLowerCase())) pickedWrongs.push(w);
+      if (pickedWrongs.length === 3) break;
+    }
+    if (pickedWrongs.length < 3) return null;
 
     const clozeSentence = rawSentence.replace(new RegExp(`\\b${escapeRegExp(answer)}\\b`), "________");
     if (clozeSentence === rawSentence) return null;
@@ -2965,20 +3129,22 @@
       prompt: t.promptCloze(articleTitle),
       quote: clozeSentence,
       answer,
-      options: shuffle([answer, ...wrongPool.slice(0, 3)]),
+      options: shuffle([answer, ...pickedWrongs]),
       explanation: rawSentence,
       fingerprint: `cloze:${articleTitle}:${answer}`
     };
   }
 
   function buildWhoQuestion(rawSentence, articleTitle, relatedTitles, qDiff, t) {
-    const clue = maskTitleSmart(rawSentence, articleTitle, "???");
-    const cleanLinks = shuffle(relatedTitles.filter(rt =>
-      rt.toLowerCase() !== articleTitle.toLowerCase() &&
-      !rt.toLowerCase().includes(articleTitle.toLowerCase()) &&
-      !articleTitle.toLowerCase().includes(rt.toLowerCase())
-    ));
-    if (cleanLinks.length < 3) return null;
+    const clue = maskWhoClue(rawSentence, articleTitle);
+    const pickedLinks = [];
+    for (const rt of shuffle(relatedTitles)) {
+      if (titlesReferToSameConcept(rt, articleTitle)) continue;
+      if (pickedLinks.some(p => titlesReferToSameConcept(rt, p))) continue;
+      pickedLinks.push(rt);
+      if (pickedLinks.length === 3) break;
+    }
+    if (pickedLinks.length < 3) return null;
     return {
       type: "who",
       articleTitle,
@@ -2987,23 +3153,21 @@
       prompt: t.promptWho(),
       quote: clue,
       answer: articleTitle,
-      options: shuffle([articleTitle, ...cleanLinks.slice(0, 3)]),
+      options: shuffle([articleTitle, ...pickedLinks]),
       explanation: rawSentence,
       fingerprint: `who:${articleTitle}:${clue.slice(0, 40)}`
     };
   }
 
-  function buildTfQuestion(rawSentence, articleTitle, relatedBundle, qDiff, t) {
-    // Filter out sentences that literally mention our target article so false statements stay honest & clean
-    const baseTarget = articleTitle.replace(/\s*\(.*?\)\s*/g, "").trim().toLowerCase();
+  function buildTfQuestion(rawSentence, articleTitle, relatedBundle, qDiff, t, targetExtract = "") {
     const cleanRelated = relatedBundle.filter(item =>
-      item.title.toLowerCase() !== articleTitle.toLowerCase() &&
-      !item.raw.toLowerCase().includes(baseTarget)
+      !titlesReferToSameConcept(item.title, articleTitle) &&
+      !overlapsTargetTopic(item.raw, articleTitle, targetExtract) &&
+      !getCoreTokens(articleTitle).some(tok => item.raw.toLowerCase().includes(tok))
     );
     const isTrue = Math.random() < 0.5 || cleanRelated.length === 0;
     if (isTrue) {
-      // Mask the topic neutrally ("dieses Thema") -> zero broken gender/articles AND no title giveaway!
-      const statement = maskTitleSmart(rawSentence, articleTitle, t.thisTopic);
+      const statement = maskWithBlank(rawSentence, articleTitle);
       return {
         type: "tf",
         articleTitle,
@@ -3019,9 +3183,8 @@
         fingerprint: `tf:T:${articleTitle}:${rawSentence.slice(0, 40)}`
       };
     } else {
-      // Pick a related article's sentence and neutrally mask its own title -> 100% grammatically clean!
       const pick = shuffle(cleanRelated)[0];
-      const statement = maskTitleSmart(pick.raw, pick.title, t.thisTopic);
+      const statement = maskWithBlank(pick.raw, pick.title);
       return {
         type: "tf",
         articleTitle,
@@ -3060,14 +3223,18 @@
     return overlap >= 3 || ratio >= 0.45;
   }
 
-  function buildFactQuestion(rawSentence, articleTitle, relatedBundle, qDiff, t) {
-    const correct = maskTitleSmart(rawSentence, articleTitle, t.thisTopic);
-    const hasTag = correct.toLowerCase().includes(t.thisTopic.toLowerCase());
-    // Prefer distractors whose own title got masked to `thisTopic` if the true answer has `thisTopic`, preventing cheap pattern matching!
-    const candidates = shuffle(relatedBundle).map(item => {
-      const m = maskTitleSmart(item.raw, item.title, t.thisTopic);
-      return { text: m, hasTag: m.toLowerCase().includes(t.thisTopic.toLowerCase()) };
-    });
+  function buildFactQuestion(rawSentence, articleTitle, relatedBundle, qDiff, t, targetExtract = "") {
+    const correct = maskWithBlank(rawSentence, articleTitle);
+    const hasTag = correct.includes("___");
+    const candidates = shuffle(relatedBundle)
+      .filter(item =>
+        !titlesReferToSameConcept(item.title, articleTitle) &&
+        !overlapsTargetTopic(item.raw, articleTitle, targetExtract)
+      )
+      .map(item => {
+        const m = maskWithBlank(item.raw, item.title);
+        return { text: m, hasTag: m.includes("___") };
+      });
     candidates.sort((a, b) => (b.hasTag === hasTag ? 1 : 0) - (a.hasTag === hasTag ? 1 : 0));
     const wrongs = [];
     for (const c of candidates) {
@@ -3125,11 +3292,11 @@
       let q = null;
       if (preferred === "cloze") q = buildClozeQuestion(sent, article.title, articleKeywords, qDiff, t);
       else if (preferred === "who") q = buildWhoQuestion(sent, article.title, article.links, qDiff, t);
-      else if (preferred === "tf") q = buildTfQuestion(sent, article.title, bundle.related, qDiff, t);
-      else q = buildFactQuestion(sent, article.title, bundle.related, qDiff, t);
+      else if (preferred === "tf") q = buildTfQuestion(sent, article.title, bundle.related, qDiff, t, article.extract);
+      else q = buildFactQuestion(sent, article.title, bundle.related, qDiff, t, article.extract);
 
-      if (!q) q = buildFactQuestion(sent, article.title, bundle.related, qDiff, t);
-      if (!q) q = buildTfQuestion(sent, article.title, bundle.related, qDiff, t);
+      if (!q) q = buildFactQuestion(sent, article.title, bundle.related, qDiff, t, article.extract);
+      if (!q) q = buildTfQuestion(sent, article.title, bundle.related, qDiff, t, article.extract);
 
       if (q && !state.askedFingerprints.has(q.fingerprint)) {
         q.thumb = article.thumb;
@@ -3142,7 +3309,7 @@
 
   async function loadMoreQuestions(seedTitle) {
     const t = I18N[state.lang];
-    el.log.textContent = t.loading(seedTitle);
+    showLog(t.loading(seedTitle));
     const res = await buildQuestionsForArticle(seedTitle);
     if (!res) return null;
 
@@ -3396,7 +3563,7 @@
   // --- Combat Skills ---
   el.skillScanBtn.onclick = () => {
     if (state.bossIsElite && state.bossMod === "fog") {
-      el.log.textContent = I18N[state.lang].eliteModFogBlocked;
+      showLog(I18N[state.lang].eliteModFogBlocked);
       return;
     }
     if (el.skillScanBtn.disabled || !state.currentQuestion) return;
@@ -3407,29 +3574,29 @@
     playSound("skill");
 
     const q = state.currentQuestion;
-    if (q.type === "tf") {
+      if (q.type === "tf") {
       const hint = q.tfIsTrue
         ? (state.lang === "de" ? `Diese Aussage stammt tatsächlich aus „${q.articleTitle}“.` : `This statement truly comes from "${q.articleTitle}".`)
         : (state.lang === "de" ? `Vorsicht! Dieser Fakt gehört zu einem verwandten Artikel, nicht zu „${q.articleTitle}“.` : `Careful! This fact belongs to a related article, not "${q.articleTitle}".`);
-      el.log.textContent = t.skillUsedScanTf(hint);
+      showLog(t.skillUsedScanTf(hint));
     } else {
       const btns = Array.from(el.options.querySelectorAll("button")).filter(b => b.dataset.val !== q.answer && !b.disabled);
       shuffle(btns).slice(0, 2).forEach(b => {
         b.disabled = true;
         b.classList.add("eliminated");
       });
-      el.log.textContent = t.skillUsedScan;
+      showLog(t.skillUsedScan);
     }
     checkAchievements();
     updateUI();
   };
 
-  el.skillOverdriveBtn.onclick = () => {
+    el.skillOverdriveBtn.onclick = () => {
     if (el.skillOverdriveBtn.disabled) return;
     state.focus -= 2;
     state.overdriveActive = true;
     achState.skillsUsed = (achState.skillsUsed || 0) + 1;
-    el.log.textContent = I18N[state.lang].skillUsedOverdrive;
+    showLog(I18N[state.lang].skillUsedOverdrive);
     playSound("skill");
     triggerAnim(el.playerCard, "anim-heal", "⚡ 2× CRIT", "heal");
     checkAchievements();
@@ -3441,7 +3608,7 @@
     state.focus -= 2;
     state.shieldActive = true;
     achState.skillsUsed = (achState.skillsUsed || 0) + 1;
-    el.log.textContent = I18N[state.lang].skillUsedShield;
+    showLog(I18N[state.lang].skillUsedShield);
     playSound("shield");
     triggerAnim(el.playerCard, "anim-heal", "🛡️ AEGIS", "heal");
     checkAchievements();
@@ -3453,7 +3620,7 @@
     if (el.buyHealBtn.disabled) return;
     state.score -= 250;
     state.playerHp = Math.min(state.playerMaxHp, state.playerHp + 45);
-    el.log.textContent = I18N[state.lang].boughtHeal;
+    showLog(I18N[state.lang].boughtHeal);
     playSound("heal");
     triggerAnim(el.playerCard, "anim-heal", "+45 HP", "heal");
     achState.upgradesBought += 1;
@@ -3465,7 +3632,7 @@
     if (el.buyFocusBtn.disabled) return;
     state.score -= 200;
     state.focus = Math.min(state.maxFocus, state.focus + 2);
-    el.log.textContent = I18N[state.lang].boughtFocus;
+    showLog(I18N[state.lang].boughtFocus);
     playSound("skill");
     triggerAnim(el.playerCard, "anim-heal", "+2 MP", "heal");
     achState.upgradesBought += 1;
@@ -3477,7 +3644,7 @@
     if (el.buyAtkBtn.disabled) return;
     state.score -= 450;
     state.baseDamage += 10;
-    el.log.textContent = I18N[state.lang].boughtAtk;
+    showLog(I18N[state.lang].boughtAtk);
     playSound("heal");
     achState.upgradesBought += 1;
     checkAchievements();
@@ -3489,7 +3656,7 @@
     state.score -= 550;
     state.playerMaxHp += 30;
     state.playerHp += 30;
-    el.log.textContent = I18N[state.lang].boughtMaxHp;
+    showLog(I18N[state.lang].boughtMaxHp);
     playSound("heal");
     triggerAnim(el.playerCard, "anim-heal", "+30 Max-HP", "heal");
     achState.upgradesBought += 1;
@@ -3584,7 +3751,7 @@
       state.focus = Math.min(state.maxFocus, state.focus + 1);
     }
     achState.relicsCollected = (achState.relicsCollected || 0) + 1;
-    el.log.textContent = I18N[state.lang].relicPicked(r.name);
+    showLog(I18N[state.lang].relicPicked(r.name));
     playSound("ach");
     spawnBurst(["#f1c40f", "#c98a2c", "#2ecc71"], 20);
     checkAchievements();
@@ -3715,6 +3882,7 @@
     clearRetryError();
     el.nextBtn.classList.add("hidden");
     el.logWrap.classList.remove("has-next");
+    hideLog();
     el.nextBtn.disabled = true;
     el.revealBox.classList.add("hidden");
     el.revealBox.textContent = "";
@@ -3733,7 +3901,7 @@
         if (!nextTitle) {
           el.questionText.textContent = t.noMore;
           el.options.innerHTML = "";
-          el.log.textContent = t.noMore;
+          showLog(t.noMore);
           return;
         }
         const loaded = await loadMoreQuestions(nextTitle);
@@ -3788,6 +3956,7 @@
       });
 
       startSpeedTimer();
+      hideLog();
       updateUI();
     } catch (err) {
       el.questionText.textContent = t.apiErr(err.message);
@@ -3876,7 +4045,7 @@
         state.playerHp = Math.min(state.playerMaxHp, state.playerHp + 5);
       }
 
-      el.log.textContent = t.hit(dmg, isCrit, gotSpeed);
+      showLog(t.hit(dmg, isCrit, gotSpeed));
       playSound(isCrit ? "crit" : "hit");
       vibrate(isCrit ? [25, 30, 35] : 18);
       triggerAnim(el.bossCard, isCrit ? "anim-crit" : "anim-hit", `${isCrit ? "💥 " : ""}-${dmg} HP`, "boss");
@@ -3907,7 +4076,7 @@
           updateDailyBtn();
           msg = `${t.dailyBonus} ${t.dailyStreakText(streak)}`;
         }
-        el.log.textContent = msg;
+        showLog(msg);
         playSound("bossKO");
         vibrate([40, 30, 60]);
         spawnBurst(["#f1c40f", "#2ecc71", "#c98a2c", "#ff4757"], 28);
@@ -3934,7 +4103,7 @@
 
       if (state.shieldActive) {
         state.shieldActive = false;
-        el.log.textContent = t.shieldBlocked;
+        showLog(t.shieldBlocked);
         playSound("shield");
         vibrate(30);
         triggerAnim(el.playerCard, "anim-heal", "🛡️ BLOCKED!", "heal");
@@ -3944,14 +4113,14 @@
         const bossRageMult = (state.bossHp / state.bossMaxHp) <= 0.35 ? 1.5 : 1.0;
         const dmg = Math.round(diffCfg.missDmg * bossRageMult);
         state.playerHp = Math.max(0, state.playerHp - dmg);
-        el.log.textContent = t.miss(dmg, keptHalf);
+        showLog(t.miss(dmg, keptHalf));
         playSound("miss");
         vibrate([60, 40, 60]);
         triggerAnim(el.playerCard, "anim-hit", `-${dmg} HP`, "player");
 
         if (state.playerHp === 0) {
           recordHighscore();
-          el.log.textContent = t.gameOver(state.score);
+          showLog(t.gameOver(state.score));
           playSound("gameover");
           updateUI();
           setTimeout(() => { if (state.active) openRecapModal(); }, 550);
@@ -3963,6 +4132,7 @@
     updateUI();
     el.nextBtn.classList.remove("hidden");
     el.logWrap.classList.add("has-next");
+    el.logWrap.classList.remove("hidden");
   }
 
   async function startRunWithTopic(title) {
@@ -4012,7 +4182,7 @@
       const article = await loadMoreQuestions(title);
       if (!article && state.linkQueue.length === 0) {
         showLobby();
-        el.log.textContent = t.notFound(title);
+        showLog(t.notFound(title));
         return;
       }
       state.currentTopic = article ? article.title : title;
@@ -4113,13 +4283,13 @@
   el.randomBtn.onclick = async () => {
     el.randomBtn.disabled = true;
     isDailyRun = false;
-    el.log.textContent = I18N[state.lang].searching("🎲");
+    showLog(I18N[state.lang].searching("🎲"));
     try {
       const topic = await fetchRandomQualityTopic();
       el.input.value = topic;
       await startRunWithTopic(topic);
     } catch (err) {
-      el.log.textContent = I18N[state.lang].apiErr(err.message);
+      showLog(I18N[state.lang].apiErr(err.message));
     } finally {
       el.randomBtn.disabled = false;
     }
@@ -4133,16 +4303,16 @@
     const t = I18N[state.lang];
 
     el.startBtn.disabled = true;
-    el.log.textContent = t.searching(query);
+    showLog(t.searching(query));
     try {
       const { results, correctedTo } = await searchTopic(query);
       if (results.length === 0) {
-        el.log.textContent = t.notFound(query);
+        showLog(t.notFound(query));
         return;
       }
       if (correctedTo) {
         el.input.value = correctedTo;
-        el.log.textContent = t.autoCorrected(query, correctedTo);
+        showLog(t.autoCorrected(query, correctedTo));
       }
 
       if (results.length === 1 || results[0].title.toLowerCase() === query.toLowerCase()) {
@@ -4165,7 +4335,7 @@
           btn.onclick = () => startRunWithTopic(r.title);
           el.disambigList.appendChild(btn);
         });
-        if (!correctedTo) el.log.textContent = t.disambigTitle;
+        if (!correctedTo) showLog(t.disambigTitle);
         el.disambigCard.classList.remove("hidden");
       }
     } catch (err) {
@@ -4209,7 +4379,7 @@
     state.playerLevel = 1;
     state.level = 1;
     showLobby();
-    el.log.textContent = I18N[state.lang].saveCleared;
+    showLog(I18N[state.lang].saveCleared);
     updateUI();
   };
 
@@ -4294,7 +4464,7 @@
       openRelicDraft();
       return true;
     }
-    el.log.textContent = I18N[state.lang].saveRestored;
+    showLog(I18N[state.lang].saveRestored);
     await nextQuestion();
     return true;
   }
