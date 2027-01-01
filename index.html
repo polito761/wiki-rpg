@@ -2939,6 +2939,66 @@
     return cb.some(tok => ca.has(tok));
   }
 
+  const META_PAREN_RE = /\b(?:synonym(?:e|s)?|syn\.|auch\s+(?:als|bekannt|genannt|kurz)?|beziehungsweise|bzw\.|kurz\s+für|abkürzung|abk\.|früher|ehemals|vormals|eigentlich|genannt|aussprache|lautschrift|ipa|betonung|wörtlich|übersetzt|umgangssprachlich|fachsprachlich|altgriechisch|griechisch|altlat\.|lateinisch|lat\.|englisch|engl\.|französisch|frz\.|spanisch|italienisch|portugiesisch|arabisch|japanisch|chinesisch|russisch|niederländisch|dänisch|schwedisch|polnisch|türkisch|sanskrit|hebräisch|also\s+known\s+as|a\.?\s*k\.?\s*a\.?|formerly|previously|pronounced|pronunciation|literally|lit\.|short\s+for|abbreviated|abbr\.|latin|greek|french|german|spanish|italian|arabic|japanese|chinese|russian|hebrew)\b|[ˈˌːʃʒθðŋʁɛɔə]/i;
+
+  function hasBalancedMetaParen(content) {
+    if (!content) return false;
+    return META_PAREN_RE.test(content) || /^\s*(?:\[[^\]]+\]|\/[^/]+\/)/.test(content);
+  }
+
+  function stripSynonymAndMetaParens(sentence, title, placeholder) {
+    let out = sentence;
+    const escPh = escapeRegExp(placeholder);
+    const coreTokens = getCoreTokens(title);
+    const rawParts = stripParens(title).split(/[\s\-–]+/).filter(Boolean);
+
+    // 1. Remove parenthetical right after leading placeholder (e.g. "___ (Synonym: das KI-Zeitalter)", "___ (auch ...)")
+    const leadParenRe = new RegExp(`^(\\s*(?:(?:Der|Die|Das|Den|Dem|Des|Ein|Eine|The|A|An)\\s+)?${escPh})\\s*\\(([^()]{1,220})\\)`, "i");
+    const leadMatch = out.match(leadParenRe);
+    if (leadMatch) {
+      const inner = leadMatch[2];
+      const innerLow = inner.toLowerCase();
+      const mentionsTitleToken =
+        coreTokens.some(tok => innerLow.includes(tok)) ||
+        rawParts.some(p => p.length >= 2 && p.length <= 4 && p === p.toUpperCase() && new RegExp(`\\b${escapeRegExp(p)}(?:[-–]|\\b)`).test(inner));
+      const isPureYears = /^\s*(?:\*\s*)?\d{3,4}\s*(?:[-–—]\s*(?:†\s*)?\d{3,4})?\s*$/.test(inner);
+      if (hasBalancedMetaParen(inner) || mentionsTitleToken || (!isPureYears && /^[A-Za-zÄÖÜäöüß\s\-–:,;'"„“]+$/.test(inner) && inner.length <= 90)) {
+        out = out.slice(0, leadMatch[1].length) + out.slice(leadMatch[0].length);
+      }
+    }
+
+    // 2. Remove any synonym/pronunciation/translation/alias parenthetical anywhere in the sentence
+    out = out.replace(/\s*\(([^()]{1,220})\)/g, (full, inner) => {
+      if (hasBalancedMetaParen(inner)) return "";
+      const innerLow = inner.toLowerCase();
+      if (inner.includes(placeholder)) return "";
+      if (coreTokens.some(tok => tok.length >= 4 && innerLow.includes(tok))) return "";
+      return full;
+    });
+
+    // 3. Remove common inline alias clauses right after the placeholder (e.g. "___, auch KI-Zeitalter genannt,")
+    const inlineAliasRe = new RegExp(
+      `(${escPh})\\s*,\\s*(?:auch|früher|ehemals|bzw\\.|oder|also known as|formerly|previously)\\s+[^,;.!?]{2,60}?(?:\\s+(?:genannt|bezeichnet|bekannt|called|known))?\\s*,?(?=[;.]|\\s+(?:ist|sind|war|waren|bezeichnet|beschreibt|steht|gilt|is|are|was|were|refers)\\b)`,
+      "gi"
+    );
+    out = out.replace(inlineAliasRe, "$1");
+
+    // 4. Mask short uppercase acronyms from hyphenated/compound titles (e.g. "KI" from "KI-Ära" -> masks "KI-Zeitalter")
+    for (const part of rawParts) {
+      if (part.length >= 2 && part.length <= 4 && part === part.toUpperCase() && /[A-ZÄÖÜ]/.test(part)) {
+        out = out.replace(new RegExp(`\\b${escapeRegExp(part)}[-–][A-Za-zÄÖÜäöüß]+`, "g"), placeholder);
+      }
+    }
+
+    // Clean punctuation & whitespace artifacts (do not trim spaces before "???" placeholder!)
+    return out
+      .replace(new RegExp(`(${escPh})(\\s+${escPh})+`, "gi"), placeholder)
+      .replace(/\s+([,;.:!])/g, "$1")
+      .replace(/\s+(\?(?!\?\?))/g, "$1")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+  }
+
   function maskWhoClue(sentence, title) {
     let out = maskTitleSmart(sentence, title, "???");
     const core = getCoreTokens(title);
@@ -2948,7 +3008,7 @@
         out = out.replace(new RegExp(`\\b${umlautFuzzyPattern(stem)}[a-zäöüß]{0,4}\\b`, "gi"), "???");
       }
     }
-    out = out.replace(/(\?\?\?)(\s+\?\?\?)+/g, "???");
+    out = stripSynonymAndMetaParens(out, title, "???");
     return out;
   }
 
@@ -2961,6 +3021,7 @@
         out = out.replace(new RegExp(`\\b${umlautFuzzyPattern(stem)}[a-zäöüß]{0,4}\\b`, "gi"), "___");
       }
     }
+    out = stripSynonymAndMetaParens(out, title, "___");
     out = out
       .replace(/(___)(\s+___)+/g, "___")
       .replace(/\b(?:Der|Die|Das|Den|Dem|Des|Ein|Eine|Einen|Einem|Einer|Eines)\s+___/g, "___")
@@ -2970,7 +3031,11 @@
       .replace(/\b(Im|im)\s+___/g, (_, p) => p === "Im" ? "In ___" : "in ___")
       .replace(/\b(Am|am)\s+___/g, (_, p) => p === "Am" ? "An ___" : "an ___")
       .replace(/\b(Vom|vom)\s+___/g, (_, p) => p === "Vom" ? "Von ___" : "von ___")
-      .replace(/\b(Zum|Zur|zum|zur)\s+___/g, (_, p) => p[0] === "Z" ? "Zu ___" : "zu ___");
+      .replace(/\b(Zum|Zur|zum|zur)\s+___/g, (_, p) => p[0] === "Z" ? "Zu ___" : "zu ___")
+      .replace(/\s+([,;.:!])/g, "$1")
+      .replace(/\s+(\?(?!\?\?))/g, "$1")
+      .replace(/\s{2,}/g, " ")
+      .trim();
     return out;
   }
 
