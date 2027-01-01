@@ -1554,6 +1554,10 @@
         <button type="button" class="btn-secondary hidden" id="twitchDisconnectBtn">Trennen</button>
       </form>
       <div class="twitch-status" id="twitchStatus">Status: Getrennt</div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;color:var(--text);cursor:pointer;">
+        <input type="checkbox" id="twitchAutoToggle" checked />
+        <span id="twitchAutoLabel">Gewinner-Antwort automatisch nach 5 Sekunden einloggen (sobald Stimmen da sind)</span>
+      </label>
       <p id="twitchHint" style="font-size:0.78rem;color:var(--muted);line-height:1.4;">
         Jeder Zuschauer hat eine Stimme pro Frage und kann sie durch eine neue Zahl aktualisieren. Die Verbindung läuft direkt in deinem Browser über Twitch IRC (read-only).
       </p>
@@ -2079,6 +2083,8 @@
     twitchConnectBtn: $("twitchConnectBtn"),
     twitchDisconnectBtn: $("twitchDisconnectBtn"),
     twitchStatus: $("twitchStatus"),
+    twitchAutoToggle: $("twitchAutoToggle"),
+    twitchAutoLabel: $("twitchAutoLabel"),
     twitchHint: $("twitchHint"),
     closeTwitchBtn: $("closeTwitchBtn"),
     twitchPoll: $("twitchPoll"),
@@ -2723,6 +2729,11 @@
       el.twitchChannelInput.placeholder = isDe ? "Kanalname (z. B. gronkh)" : "Channel name (e.g. pokimane)";
       el.twitchConnectBtn.textContent = isDe ? "Verbinden" : "Connect";
       el.twitchDisconnectBtn.textContent = isDe ? "Trennen" : "Disconnect";
+      if (el.twitchAutoLabel) {
+        el.twitchAutoLabel.textContent = isDe
+          ? "Gewinner-Antwort automatisch nach 5 Sekunden einloggen (sobald Stimmen da sind)"
+          : "Auto-select the winning chat answer after 5 seconds (once votes arrive)";
+      }
       el.twitchHint.textContent = isDe
         ? "Jeder Zuschauer hat eine Stimme pro Frage und kann sie durch eine neue Zahl aktualisieren. Die Verbindung läuft direkt in deinem Browser über Twitch IRC (read-only)."
         : "Each viewer gets one vote per question and can update it with a new number. Connects directly from your browser via read-only Twitch IRC.";
@@ -4413,6 +4424,7 @@
     if (state.questionAnswered) return;
     state.questionAnswered = true;
     stopSpeedTimer();
+    stopTwitchAutoTimer();
 
     const t = I18N[state.lang];
     const buttons = el.options.querySelectorAll("button");
@@ -4700,6 +4712,7 @@
     el.quitRunBtn.onclick = () => {
       ++loadGeneration;
       stopSpeedTimer();
+      stopTwitchAutoTimer();
       clearRetryError();
       state.active = false;
       state.pendingRelicChoice = false;
@@ -4803,8 +4816,53 @@
     connected: false,
     connecting: false,
     error: "",
-    votesByUser: new Map()
+    votesByUser: new Map(),
+    autoTimer: null,
+    autoRemaining: 0
   };
+
+  function stopTwitchAutoTimer() {
+    if (twitchState.autoTimer) {
+      clearInterval(twitchState.autoTimer);
+      twitchState.autoTimer = null;
+    }
+    twitchState.autoRemaining = 0;
+  }
+
+  function startTwitchAutoTimer() {
+    if (twitchState.autoTimer || !twitchState.connected || !state.currentQuestion || state.questionAnswered) return;
+    if (el.twitchAutoToggle && !el.twitchAutoToggle.checked) return;
+    twitchState.autoRemaining = 5;
+    renderTwitchPoll();
+    twitchState.autoTimer = setInterval(() => {
+      if (!twitchState.connected || !state.currentQuestion || state.questionAnswered || (el.twitchAutoToggle && !el.twitchAutoToggle.checked)) {
+        stopTwitchAutoTimer();
+        renderTwitchPoll();
+        return;
+      }
+      twitchState.autoRemaining -= 1;
+      if (twitchState.autoRemaining <= 0) {
+        stopTwitchAutoTimer();
+        // Pick the winning option from Twitch chat votes
+        const optCount = state.currentQuestion.options.length;
+        const counts = new Array(optCount).fill(0);
+        for (const idx of twitchState.votesByUser.values()) {
+          if (idx >= 0 && idx < optCount) counts[idx]++;
+        }
+        const maxVotes = Math.max(...counts);
+        if (maxVotes > 0) {
+          const winners = counts.map((c, i) => (c === maxVotes ? i : -1)).filter(i => i >= 0);
+          const pickIdx = winners[Math.floor(Math.random() * winners.length)];
+          const btns = Array.from(el.options.querySelectorAll("button"));
+          if (btns[pickIdx] && !btns[pickIdx].disabled) {
+            btns[pickIdx].click();
+          }
+        }
+        return;
+      }
+      renderTwitchPoll();
+    }, 1000);
+  }
 
   function normalizeTwitchChannel(raw) {
     return (raw || "")
@@ -4844,6 +4902,7 @@
   }
 
   function resetTwitchVotes() {
+    stopTwitchAutoTimer();
     twitchState.votesByUser.clear();
     renderTwitchPoll();
   }
@@ -4861,7 +4920,11 @@
     }
     const total = counts.reduce((a, b) => a + b, 0);
     const isDe = state.lang === "de";
-    el.twitchPollTotal.textContent = `${total} ${total === 1 ? (isDe ? "Stimme" : "vote") : (isDe ? "Stimmen" : "votes")}`;
+    const voteTxt = `${total} ${total === 1 ? (isDe ? "Stimme" : "vote") : (isDe ? "Stimmen" : "votes")}`;
+    const autoTxt = twitchState.autoTimer && twitchState.autoRemaining > 0
+      ? (isDe ? ` (Auto in ${twitchState.autoRemaining}s)` : ` (auto in ${twitchState.autoRemaining}s)`)
+      : "";
+    el.twitchPollTotal.textContent = voteTxt + autoTxt;
     el.twitchPollBars.innerHTML = "";
     for (let i = 0; i < optCount; i++) {
       const pct = total > 0 ? Math.round((counts[i] / total) * 100) : 0;
@@ -4914,11 +4977,13 @@
     }
     if (choice >= 0) {
       twitchState.votesByUser.set(user, choice);
-      renderTwitchPoll();
+      if (!twitchState.autoTimer) startTwitchAutoTimer();
+      else renderTwitchPoll();
     }
   }
 
   function disconnectTwitch() {
+    stopTwitchAutoTimer();
     if (twitchState.ws) {
       try { twitchState.ws.close(); } catch (_) {}
       twitchState.ws = null;
@@ -4998,6 +5063,13 @@
       connectTwitch(el.twitchChannelInput.value);
     };
     el.twitchDisconnectBtn.onclick = disconnectTwitch;
+    if (el.twitchAutoToggle) {
+      el.twitchAutoToggle.onchange = () => {
+        if (!el.twitchAutoToggle.checked) stopTwitchAutoTimer();
+        else if (twitchState.votesByUser.size > 0) startTwitchAutoTimer();
+        renderTwitchPoll();
+      };
+    }
   }
 
   // Modals
