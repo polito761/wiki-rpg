@@ -4376,7 +4376,8 @@
 
       el.options.innerHTML = "";
       el.options.className = `options ${q.type === "tf" ? "tf-grid" : ""}`;
-      renderTwitchPoll();
+      if (twitchState.connected) startTwitchCooldownTimer();
+      else renderTwitchPoll();
 
       q.options.forEach((opt, idx) => {
         const btn = document.createElement("button");
@@ -4425,6 +4426,7 @@
     state.questionAnswered = true;
     stopSpeedTimer();
     stopTwitchAutoTimer();
+    stopTwitchCooldownTimer();
 
     const t = I18N[state.lang];
     const buttons = el.options.querySelectorAll("button");
@@ -4713,6 +4715,7 @@
       ++loadGeneration;
       stopSpeedTimer();
       stopTwitchAutoTimer();
+      stopTwitchCooldownTimer();
       clearRetryError();
       state.active = false;
       state.pendingRelicChoice = false;
@@ -4819,8 +4822,37 @@
     votesByUser: new Map(),
     autoTimer: null,
     autoRemaining: 0,
+    cooldownTimer: null,
+    cooldownRemaining: 0,
     topicStarting: false
   };
+
+  function stopTwitchCooldownTimer() {
+    if (twitchState.cooldownTimer) {
+      clearInterval(twitchState.cooldownTimer);
+      twitchState.cooldownTimer = null;
+    }
+    twitchState.cooldownRemaining = 0;
+  }
+
+  function startTwitchCooldownTimer() {
+    stopTwitchCooldownTimer();
+    if (!twitchState.connected || !state.currentQuestion || state.questionAnswered) return;
+    twitchState.cooldownRemaining = 5;
+    renderTwitchPoll();
+    twitchState.cooldownTimer = setInterval(() => {
+      if (!twitchState.connected || !state.currentQuestion || state.questionAnswered) {
+        stopTwitchCooldownTimer();
+        renderTwitchPoll();
+        return;
+      }
+      twitchState.cooldownRemaining -= 1;
+      if (twitchState.cooldownRemaining <= 0) {
+        stopTwitchCooldownTimer();
+      }
+      renderTwitchPoll();
+    }, 1000);
+  }
 
   function stopTwitchAutoTimer() {
     if (twitchState.autoTimer) {
@@ -4904,8 +4936,13 @@
 
   function resetTwitchVotes() {
     stopTwitchAutoTimer();
+    stopTwitchCooldownTimer();
     twitchState.votesByUser.clear();
-    renderTwitchPoll();
+    if (twitchState.connected && state.currentQuestion && !state.questionAnswered) {
+      startTwitchCooldownTimer();
+    } else {
+      renderTwitchPoll();
+    }
   }
 
   function renderTwitchPoll() {
@@ -4921,11 +4958,17 @@
     }
     const total = counts.reduce((a, b) => a + b, 0);
     const isDe = state.lang === "de";
-    const voteTxt = `${total} ${total === 1 ? (isDe ? "Stimme" : "vote") : (isDe ? "Stimmen" : "votes")}`;
-    const autoTxt = twitchState.autoTimer && twitchState.autoRemaining > 0
-      ? (isDe ? ` (Auto in ${twitchState.autoRemaining}s)` : ` (auto in ${twitchState.autoRemaining}s)`)
-      : "";
-    el.twitchPollTotal.textContent = voteTxt + autoTxt;
+    if (twitchState.cooldownRemaining > 0) {
+      el.twitchPollTotal.textContent = isDe
+        ? `Pause: Abstimmung in ${twitchState.cooldownRemaining}s`
+        : `Cooldown: voting in ${twitchState.cooldownRemaining}s`;
+    } else {
+      const voteTxt = `${total} ${total === 1 ? (isDe ? "Stimme" : "vote") : (isDe ? "Stimmen" : "votes")}`;
+      const autoTxt = twitchState.autoTimer && twitchState.autoRemaining > 0
+        ? (isDe ? ` (Auto in ${twitchState.autoRemaining}s)` : ` (auto in ${twitchState.autoRemaining}s)`)
+        : "";
+      el.twitchPollTotal.textContent = voteTxt + autoTxt;
+    }
     el.twitchPollBars.innerHTML = "";
     for (let i = 0; i < optCount; i++) {
       const pct = total > 0 ? Math.round((counts[i] / total) * 100) : 0;
@@ -4993,7 +5036,7 @@
       return;
     }
 
-    if (!state.currentQuestion || state.questionAnswered) return;
+    if (!state.currentQuestion || state.questionAnswered || twitchState.cooldownRemaining > 0) return;
     const q = state.currentQuestion;
     const maxOpt = q.options.length;
     let choice = -1;
@@ -5014,6 +5057,7 @@
 
   function disconnectTwitch() {
     stopTwitchAutoTimer();
+    stopTwitchCooldownTimer();
     if (twitchState.ws) {
       try { twitchState.ws.close(); } catch (_) {}
       twitchState.ws = null;
