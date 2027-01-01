@@ -2414,6 +2414,7 @@
       missedRun: state.missedRun.slice(-5),
       relics: state.relics,
       visited: Array.from(state.visited).slice(0, 80),
+      usedSentences: Array.from(state.usedSentences).slice(-120),
       linkQueue: state.linkQueue.slice(0, 30),
       questionQueue: state.questionQueue.slice(0, 10),
       pendingRelicChoice: state.pendingRelicChoice,
@@ -2907,10 +2908,12 @@
     }
     if (/(?:tion|sion)$/.test(low)) return "en_ion";
     if (/ing$/.test(low)) return "en_ing";
+    if (/ed$/.test(low) && low.length >= 5) return "en_ed";
     if (/ity$/.test(low)) return "en_ity";
     if (/ment$/.test(low)) return "en_ment";
     if (/ism$/.test(low)) return "en_ism";
-    if (/s$/.test(low) && !/ss$/.test(low)) return "en_pl";
+    if (/er$/.test(low) && low.length >= 5) return "en_er";
+    if (/s$/.test(low) && !/(?:ss|is|us)$/.test(low)) return "en_pl";
     return "en_noun";
   }
 
@@ -3006,7 +3009,8 @@
     "in", "im", "von", "vom", "und", "oder", "für", "zu", "zum", "zur", "mit", "auf", "bei",
     "als", "ist", "sind", "war", "waren", "aus", "an", "am", "nach", "über", "unter", "vor",
     "bis", "nicht", "auch", "noch", "nur", "sich", "wie", "sehr", "mehr", "wird",
-    "the", "and", "for", "with", "from", "into", "that", "this", "are", "was", "were", "has", "have"
+    "the", "a", "an", "of", "in", "on", "for", "to", "and", "with", "as", "is", "are",
+    "was", "were", "from", "into", "that", "this", "these", "those", "has", "have", "by", "at"
   ]);
 
   function countPlaceholders(text, ph) {
@@ -3232,6 +3236,20 @@
     return re.test(sentence);
   }
 
+  function getEnArticleBefore(sentence, word) {
+    if (state.lang !== "en" || !sentence || !word) return null;
+    const re = new RegExp(`(?<![a-zA-Z0-9])(a|an)\\s+${escapeRegExp(word)}(?![a-zA-Z0-9])`, "i");
+    const m = sentence.match(re);
+    return m ? m[1].toLowerCase() : null;
+  }
+
+  function startsWithVowelSound(word) {
+    const low = (word || "").toLowerCase();
+    if (!low) return false;
+    if (/^(?:uni|use|eur|one|once)/.test(low)) return false;
+    return /^[aeiou]/.test(low);
+  }
+
   function isLikelyAdjective(word) {
     if (state.lang !== "de") return false;
     return /(?:alen|aler|ales|ale|aren|arer|ares|are|ischen|ischer|isches|ische|lichen|licher|liches|liche|igen|iger|iges|ige|ellen|eller|elles|elle|iven|iver|ives|ive|ösen|öser|öses|öse|baren|barer|bares|bare|samen|samer|sames|same|losen|loser|loses|lose|haften|hafter|haftes|hafte|erten|erter|ertes|erte|enden|ender|endes|ende)$/i.test(word || "");
@@ -3271,11 +3289,13 @@
       const isCap = /^[A-ZÄÖÜ]/.test(cand);
       const ansCat = getWordCategory(cand);
       const needsNonFem = isMascNeutDativeBefore(cleanedBase, cand);
+      const enArt = getEnArticleBefore(cleanedBase, cand);
       const basePool = poolKeywords.filter(w =>
         /^[A-ZÄÖÜ]/.test(w) === isCap &&
         !isCountryOrLangOrAdj(w) &&
         !isLikelyAdjective(w) &&
         (!needsNonFem || !isFeminineNoun(w)) &&
+        (!enArt || (enArt === "an" ? startsWithVowelSound(w) : !startsWithVowelSound(w))) &&
         !articleTitle.toLowerCase().includes(w.toLowerCase()) &&
         !sharesStem(w, cand) &&
         Math.abs(w.length - cand.length) <= 8
@@ -3290,6 +3310,27 @@
         answer = cand;
         pickedWrongs = wrongs;
         break;
+      }
+    }
+    if (!answer || pickedWrongs.length < 3) {
+      // Safe fallback: if no grammatically matched word distractors exist, try a standalone 4-digit year!
+      const yearMatches = outsideParens.match(/\b(1[5-9]\d{2}|20[0-2]\d)\b/g) || [];
+      const uniqueYears = [...new Set(yearMatches)];
+      if (uniqueYears.length === 1 && !/^\d{4}$/.test(articleTitle)) {
+        const y = parseInt(uniqueYears[0], 10);
+        const offsets = shuffle([-35, -24, -17, -12, -8, 8, 12, 17, 24, 35]);
+        const yWrongs = [];
+        for (const off of offsets) {
+          const candY = y + off;
+          if (candY >= 1400 && candY <= 2025 && candY !== y && !yWrongs.includes(String(candY))) {
+            yWrongs.push(String(candY));
+          }
+          if (yWrongs.length === 3) break;
+        }
+        if (yWrongs.length === 3) {
+          answer = String(y);
+          pickedWrongs = yWrongs;
+        }
       }
     }
     if (!answer || pickedWrongs.length < 3) return null;
@@ -4674,6 +4715,7 @@
     state.missedRun = saved.missedRun || [];
     state.relics = saved.relics || [];
     state.visited = new Set(saved.visited || []);
+    state.usedSentences = new Set(saved.usedSentences || []);
     state.linkQueue = saved.linkQueue || [];
     state.questionQueue = saved.questionQueue || [];
     state.pendingRelicChoice = !!saved.pendingRelicChoice;
