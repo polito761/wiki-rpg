@@ -274,6 +274,18 @@ function validateQuestion(q, violations) {
   if (dup) {
     violations.push({ rule: 'DUPLICATE_OPTIONS', ctx, detail: dup });
   }
+
+  // Rule 7: Cloze POS/ending consistency (all 4 options must share the same grammatical word category)
+  if (q.type === 'cloze' && Array.isArray(q.options) && q.options.length === 4) {
+    const cats = new Set(q.options.map(o => sb.getWordCategory(o)));
+    if (cats.size > 1) {
+      violations.push({
+        rule: 'CLOZE_POS_MISMATCH',
+        ctx,
+        detail: `Mixed categories [${[...cats].join(', ')}] in options [${q.options.join(', ')}]`
+      });
+    }
+  }
 }
 
 const fakeT = {
@@ -305,6 +317,17 @@ async function main() {
   }
   if (/Tastatur:\s*1–4/.test(html)) {
     console.error('FAIL: [UI_JUNK] Keyboard hint footer still present in HTML!');
+    process.exit(1);
+  }
+  const adjCloze = sb.buildClozeQuestion(
+    'Die Technik gilt als dritte große Säule der Digitalen Medizin.',
+    'Medizin',
+    ['Aufgaben', 'Denken', 'Maschinenlernen', 'Entwicklung', 'Systeme'],
+    'medium',
+    fakeT
+  );
+  if (adjCloze && adjCloze.answer === 'Digitalen') {
+    console.error('FAIL: [CLOZE_POS_MISMATCH] Attributive adjective "Digitalen" before noun "Medizin" was picked as cloze blank!');
     process.exit(1);
   }
 

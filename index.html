@@ -272,7 +272,7 @@
       color: var(--text);
       font-weight: 500;
     }
-    .class-card:hover { background: var(--surface-2); }
+    .class-card:hover:not(:disabled) { background: var(--surface-2); }
     .class-card.active {
       background: var(--accent-soft);
       border-left-color: var(--accent);
@@ -303,7 +303,7 @@
       font-size: 0.85rem;
       font-weight: 600;
     }
-    .diff-pill:hover { background: var(--surface-3); color: var(--text); }
+    .diff-pill:hover:not(:disabled) { background: var(--surface-3); color: var(--text); }
     .diff-pill.active {
       background: var(--text);
       border-color: var(--text);
@@ -378,7 +378,7 @@
       border-bottom: 1px solid var(--border);
     }
     .suggest-item:last-child { border-bottom: none; }
-    .suggest-item:hover { background: var(--surface-2); color: var(--gold); }
+    .suggest-item:hover:not(:disabled) { background: var(--surface-2); color: var(--gold); }
 
     .daily-meta {
       font-family: var(--font-mono);
@@ -422,7 +422,7 @@
       font-size: 0.82rem;
       font-weight: 500;
     }
-    .topic-chip:hover { border-color: var(--accent); background: var(--surface-3); color: var(--gold); }
+    .topic-chip:hover:not(:disabled) { border-color: var(--accent); background: var(--surface-3); color: var(--gold); }
 
     .disambig-list { display: flex; flex-direction: column; gap: 6px; }
     .disambig-btn {
@@ -436,7 +436,7 @@
       gap: 3px;
       color: var(--text);
     }
-    .disambig-btn:hover { border-left-color: var(--accent); background: var(--surface-3); }
+    .disambig-btn:hover:not(:disabled) { border-left-color: var(--accent); background: var(--surface-3); }
     .disambig-btn small { color: var(--muted); font-weight: 400; font-size: 0.82rem; }
 
     /* Battle Section */
@@ -896,7 +896,8 @@
       text-align: left;
       color: var(--text);
     }
-    .relic-option:hover { border-left-color: var(--accent); border-color: var(--accent); background: var(--surface-3); }
+    .relic-option:hover:not(:disabled) { border-left-color: var(--accent); border-color: var(--accent); background: var(--surface-3); color: var(--text); }
+    .relic-option:focus-visible { border-color: var(--accent); background: var(--surface-3); color: var(--text); }
     .relic-opt-icon { font-size: 1.55rem; flex-shrink: 0; }
     .relic-option strong { font-family: var(--font-display); display: block; color: var(--gold); font-size: 1rem; }
     .relic-option small { color: var(--muted); font-weight: 400; font-size: 0.82rem; line-height: 1.38; }
@@ -3191,6 +3192,19 @@
     return { related, keywords: [...new Set(keywords)] };
   }
 
+  function isAttributiveAdjBeforeNoun(sentence, word) {
+    if (state.lang !== "de" || !word || !sentence) return false;
+    // Matches adjectives/participles ending in -en/-er/-es/-e/-em sitting directly before a capitalized German noun (e.g. "Digitalen Medizin")
+    if (!/(?:en|er|es|e|em)$/i.test(word)) return false;
+    const re = new RegExp(`(?<![a-zA-ZäöüßÄÖÜ0-9])${escapeRegExp(word)}\\s+[A-ZÄÖÜ][a-zäöüß]{2,}`);
+    return re.test(sentence);
+  }
+
+  function isLikelyAdjective(word) {
+    if (state.lang !== "de") return false;
+    return /(?:alen|aler|ales|ale|aren|arer|ares|are|ischen|ischer|isches|ische|lichen|licher|liches|liche|igen|iger|iges|ige|ellen|eller|elles|elle|iven|iver|ives|ive|ösen|öser|öses|öse|baren|barer|bares|bare|samen|samer|sames|same|losen|loser|loses|lose|haften|hafter|haftes|hafte|erten|erter|ertes|erte|enden|ender|endes|ende)$/i.test(word || "");
+  }
+
   function buildClozeQuestion(rawSentence, articleTitle, poolKeywords, qDiff, t) {
     // Strip empty parens and standalone IPA blocks before picking cloze words
     const cleanedBase = rawSentence
@@ -3202,15 +3216,14 @@
     // Ignore words inside (...) so we don't blank translations/abbreviations inside parentheses
     const outsideParens = cleanedBase.replace(/\([^()]*\)/g, " ");
     const localTerms = extractKeywords(outsideParens, articleTitle, true).filter(w => {
-      if (articleTitle.toLowerCase().includes(w.toLowerCase()) || isCountryOrLangOrAdj(w) || w.length < 5) return false;
+      if (articleTitle.toLowerCase().includes(w.toLowerCase()) || isCountryOrLangOrAdj(w) || isLikelyAdjective(w) || w.length < 5) return false;
+      // Never pick an attributive adjective/participle sitting directly before a noun (e.g. "Digitalen" before "Medizin")
+      if (isAttributiveAdjBeforeNoun(cleanedBase, w)) return false;
       // Ensure the answer occurs EXACTLY once (case-insensitive) so it never leaks elsewhere in the sentence
       const occ = cleanedBase.match(new RegExp(`(?<![a-zA-ZäöüßÄÖÜ0-9])${escapeRegExp(w)}(?![a-zA-ZäöüßÄÖÜ0-9])`, "gi"));
       return occ && occ.length === 1;
     });
     if (localTerms.length === 0) return null;
-    const answer = localTerms[Math.floor(Math.random() * localTerms.length)];
-    const isCap = /^[A-ZÄÖÜ]/.test(answer);
-    const ansCat = getWordCategory(answer);
 
     const sharesStem = (a, b) => {
       const al = a.toLowerCase(), bl = b.toLowerCase();
@@ -3219,22 +3232,33 @@
       return false;
     };
 
-    const basePool = poolKeywords.filter(w =>
-      /^[A-ZÄÖÜ]/.test(w) === isCap &&
-      !isCountryOrLangOrAdj(w) &&
-      !articleTitle.toLowerCase().includes(w.toLowerCase()) &&
-      !sharesStem(w, answer) &&
-      Math.abs(w.length - answer.length) <= 8
-    );
-    // Prefer grammatically matching distractors (same suffix/genus/number category), then fall back to clean noun pool
-    const sameCat = shuffle(basePool.filter(w => getWordCategory(w) === ansCat));
-    const otherCat = shuffle(basePool.filter(w => getWordCategory(w) !== ansCat));
-    const pickedWrongs = [];
-    for (const w of [...sameCat, ...otherCat]) {
-      if (!pickedWrongs.some(p => sharesStem(p, w))) pickedWrongs.push(w);
-      if (pickedWrongs.length === 3) break;
+    // Try candidate words in random order; strictly require ALL 4 options to share the exact same POS/ending category!
+    let answer = null;
+    let pickedWrongs = [];
+    for (const cand of shuffle(localTerms)) {
+      const isCap = /^[A-ZÄÖÜ]/.test(cand);
+      const ansCat = getWordCategory(cand);
+      const basePool = poolKeywords.filter(w =>
+        /^[A-ZÄÖÜ]/.test(w) === isCap &&
+        !isCountryOrLangOrAdj(w) &&
+        !isLikelyAdjective(w) &&
+        !articleTitle.toLowerCase().includes(w.toLowerCase()) &&
+        !sharesStem(w, cand) &&
+        Math.abs(w.length - cand.length) <= 8
+      );
+      const sameCat = shuffle(basePool.filter(w => getWordCategory(w) === ansCat));
+      const wrongs = [];
+      for (const w of sameCat) {
+        if (!wrongs.some(p => sharesStem(p, w))) wrongs.push(w);
+        if (wrongs.length === 3) break;
+      }
+      if (wrongs.length === 3) {
+        answer = cand;
+        pickedWrongs = wrongs;
+        break;
+      }
     }
-    if (pickedWrongs.length < 3) return null;
+    if (!answer || pickedWrongs.length < 3) return null;
 
     let clozeSentence = cleanedBase.replace(new RegExp(`(?<![a-zA-ZäöüßÄÖÜ0-9])${escapeRegExp(answer)}(?![a-zA-ZäöüßÄÖÜ0-9])`), "________");
     if (clozeSentence === cleanedBase) return null;
